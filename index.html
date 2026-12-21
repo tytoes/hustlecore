@@ -91,6 +91,32 @@ body.admin-mode .footer{align-items:center}
 @media(max-width:760px){.dashboard-columns,.form-two{grid-template-columns:1fr}.dashboard-top{align-items:flex-start}.admin-item{grid-template-columns:1fr}.dashboard-top h2{font-size:28px}}
 
 @media(max-width:760px){.navlinks{display:none}.hero{grid-template-columns:1fr;padding:58px 0 35px;gap:25px}.hero-card{min-height:260px}.grid,.steps,.feature{grid-template-columns:1fr}.section-head{display:block}.cta{display:block}.cta .btn{margin-top:18px}.dashgrid{grid-template-columns:1fr}.hero h1{letter-spacing:-2px}.wrap{width:min(100% - 30px,1120px)}}
+
+/* Refined shared footer: used on the public site, customer space and admin console. */
+.footer{width:min(1120px,calc(100% - 40px));padding:38px 0 30px;margin:40px auto 0;border-top:1px solid var(--line);display:grid;grid-template-columns:1.25fr 1fr 1fr;align-items:start;gap:34px;color:#aeb9aa;font-size:13px}
+.footer-brand-block{display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+.footer-brand{display:inline-flex;gap:11px;align-items:center;font-size:25px!important;letter-spacing:-1.5px!important}
+.footer-brand img{width:48px!important;height:48px!important;object-fit:contain!important;border-radius:10px}
+.footer-brand .brand-name{color:#fff!important;display:inline-flex;gap:0;white-space:nowrap}
+.footer-brand .brand-name span{color:var(--yellow)!important;margin:0;padding:0}
+.footer-brand-block p{margin:2px 0 0;color:#f1f3ed;font-weight:700}
+.footer-brand-block small,.footer-socials>span{color:#9eaa9c;font-size:12px;line-height:1.6}
+.footer-middle,.footer-socials{display:flex;flex-direction:column;align-items:flex-start;gap:11px}
+.footer-middle strong,.footer-socials strong{color:#f5f6f1;font-size:13px;letter-spacing:.4px}
+.footer-middle a{color:#c3cbbf;transition:color .2s}
+.footer-middle a:hover,.footer-socials a:hover{color:var(--yellow)}
+.footer-middle>span{margin-top:5px;color:#899588;font-size:11px}
+.footer-socials .social-icon-links{display:flex;align-items:center;gap:12px;margin:2px 0}
+.social-icon-links a{width:43px;height:43px;border:1px solid #40513e;background:#17251a;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#f5f6f1;transition:all .2s}
+.social-icon-links a:hover{border-color:var(--yellow);background:#202e1c;transform:translateY(-2px)}
+.social-icon-links svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.social-icon-links a:nth-child(2) svg{fill:currentColor;stroke:none;width:23px;height:23px}
+.social-icon-links .social-dot{fill:currentColor;stroke:none}
+body.admin-mode .footer{display:grid!important;align-items:start}
+body.admin-mode .public-footer-link{display:block!important}
+@media(max-width:760px){.footer{grid-template-columns:1fr 1fr;gap:26px 18px;padding:30px 0 24px}.footer-brand-block{grid-column:1/-1}.footer-brand{font-size:23px!important}.footer-socials{grid-column:2;grid-row:2}.footer-middle{grid-column:1;grid-row:2}}
+@media(max-width:430px){.footer{grid-template-columns:1fr}.footer-brand-block,.footer-middle,.footer-socials{grid-column:1;grid-row:auto}.footer-brand img{width:44px!important;height:44px!important}}
+
 </style>
 </head>
 <body>
@@ -195,9 +221,33 @@ body.admin-mode .footer{align-items:center}
 
 </main>
 <footer class="wrap footer" id="siteFooter">
-  <div><strong class="brand wordmark"><span class="brand-name">HUSTLE<span>CORE</span></span></strong><div>Learn. Build. Grow.</div></div>
-  <div>© 2026 HustleCore. All rights reserved.</div>
-  <div class="footer-links"><a class="public-footer-link" href="#services">Services</a><a class="public-footer-link" href="#how">How it works</a><a href="https://www.instagram.com/thehustlecore/" target="_blank" rel="noopener noreferrer">@thehustlecore</a></div>
+  <div class="footer-brand-block">
+    <a class="brand wordmark footer-brand" href="#home" aria-label="HustleCore home">
+      <img src="hustlecore-logo.jpg" alt="HustleCore logo" />
+      <span class="brand-name">HUSTLE<span>CORE</span></span>
+    </a>
+    <p>Learn. Build. Grow.</p>
+    <small>Practical knowledge for building your next move.</small>
+  </div>
+  <div class="footer-middle">
+    <strong>Explore HustleCore</strong>
+    <a class="public-footer-link" href="#services">Services</a>
+    <a class="public-footer-link" href="#how">How it works</a>
+    <a class="public-footer-link" href="#learn">Learning</a>
+    <span>© 2026 HustleCore. All rights reserved.</span>
+  </div>
+  <div class="footer-socials">
+    <strong>Join the community</strong>
+    <div class="social-icon-links">
+      <a href="https://www.instagram.com/theehustlecore" target="_blank" rel="noopener noreferrer" aria-label="HustleCore on Instagram" title="Instagram">
+        <svg viewBox="0 0 24 24" role="img" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle class="social-dot" cx="17.5" cy="6.7" r="1"/></svg>
+      </a>
+      <a href="https://discord.gg/eqyKQCTrV" target="_blank" rel="noopener noreferrer" aria-label="Join HustleCore on Discord" title="Discord">
+        <svg viewBox="0 0 24 24" role="img" aria-hidden="true"><path d="M19.7 5.2A18 18 0 0 0 15.3 4l-.5 1a16 16 0 0 0-5.6 0l-.5-1a18 18 0 0 0-4.4 1.2C1.5 9.2.8 13.1 1.2 17a18 18 0 0 0 5.4 2.7l1.2-2a11 11 0 0 1-1.9-.9l.5-.4a13 13 0 0 0 11.2 0l.5.4a11 11 0 0 1-1.9.9l1.2 2a18 18 0 0 0 5.4-2.7c.5-4.5-.8-8.3-3.1-11.8ZM8.7 14.8c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg>
+      </a>
+    </div>
+    <span>Follow our journey and connect with the community.</span>
+  </div>
 </footer>
 <div class="modal-backdrop" id="modal" onclick="if(event.target===this)closeModal()"><div class="modal"><button class="close" onclick="closeModal()" aria-label="Close">×</button><div class="eyebrow">HustleCore account</div><h2 id="modalTitle">Create your account</h2><p id="modalText">The customer account system will be connected in the next stage.</p><form id="authForm" onsubmit="handleAuth(event)"><label class="field"><span>Email address</span><input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email" required></label><label class="field" id="passwordField"><span>Password</span><input id="authPassword" type="password" placeholder="At least 8 characters" minlength="8" autocomplete="current-password" required></label><button class="btn primary" id="authSubmit" style="width:100%" type="submit">Continue</button><p class="notice" id="formNotice" hidden></p></form><p class="muted" style="font-size:12px" id="authFootnote">New customers can create an account with their email and password.</p></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
