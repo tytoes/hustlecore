@@ -36,20 +36,51 @@
 .brand.wordmark{gap:0;display:inline-flex;align-items:center;white-space:nowrap;letter-spacing:-1.7px;font-size:25px}
 .brand.wordmark span{margin-left:0;padding-left:0}
 body.admin-mode>header,
-body.admin-mode>footer,
+body.admin-mode>footer{display:flex!important}
 body.admin-mode main>.hero,
 body.admin-mode main>section:not(#dashboard){display:none!important}
-body.admin-mode #dashboard{display:block!important;padding:42px 0 70px;min-height:100vh}
+body.admin-mode #dashboard{display:block!important;padding:34px 0 55px;min-height:calc(100vh - 170px)}
 body.admin-mode #dashboard .dashboard-columns{display:none!important}
 body.admin-mode #dashboard .admin-panel{display:block!important;margin-top:22px}
 body.admin-mode #dashboard .dashboard-top{padding-bottom:22px;border-bottom:1px solid var(--line);align-items:center}
 body.admin-mode #dashboard .dashboard-top h2{font-size:clamp(34px,5vw,52px)}
 body.admin-mode #dashboard .dashboard-top .eyebrow{font-size:12px}
 body.admin-mode #dashboard .dashgrid{grid-template-columns:repeat(3,minmax(0,1fr));margin:25px 0}
-body.admin-mode #dashboard .admin-panel{padding:30px}
+body.admin-mode #dashboard .dashstat{min-height:105px}
+body.admin-mode #dashboard .admin-panel{padding:28px}
 body.admin-mode #dashboard .admin-panel>h3{font-size:27px;margin:8px 0}
 body.admin-mode #dashboard .admin-item{padding:22px 0}
 body.admin-mode #dashboard .admin-controls{background:#101b12;border:1px solid var(--line);border-radius:12px;padding:16px}
+body.admin-mode .public-nav,
+body.admin-mode .nav-actions,
+body.admin-mode .public-footer-link{display:none!important}
+.admin-nav,.admin-header-actions{display:none}
+.admin-header-actions{align-items:center;gap:14px}
+.admin-label{font-size:10px;letter-spacing:2px;font-weight:900;color:var(--yellow)}
+.brand.wordmark{gap:8px;display:inline-flex;align-items:center;white-space:nowrap;letter-spacing:-1.7px;font-size:24px}
+.brand.wordmark img{width:42px;height:42px;object-fit:contain;border-radius:8px}
+.brand-name{display:inline-flex;gap:0;white-space:nowrap}
+.brand-name span{margin:0;padding:0;color:var(--yellow)}
+body.admin-mode .admin-nav{display:flex;gap:22px}
+body.admin-mode .admin-header-actions{display:flex}
+body.admin-mode .nav{height:auto;min-height:78px}
+body.admin-mode .footer{align-items:center}
+.footer-links{display:flex;gap:18px;flex-wrap:wrap}
+.admin-workspace{display:block}
+.admin-panel{scroll-margin-top:100px}
+#adminOverview{scroll-margin-top:100px}
+@media(max-width:760px){
+ body.admin-mode #dashboard{padding:22px 0 40px}
+ body.admin-mode #dashboard .dashgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.admin-mode #dashboard .admin-panel{padding:18px}
+ body.admin-mode .nav{padding:12px 0;flex-wrap:wrap;gap:12px}
+ body.admin-mode .admin-nav{order:3;width:100%;overflow-x:auto;gap:18px;padding:8px 0}
+ body.admin-mode .admin-nav a{white-space:nowrap;font-size:13px}
+ body.admin-mode .admin-header-actions{margin-left:auto}
+ .brand.wordmark{font-size:21px}
+ .brand.wordmark img{width:34px;height:34px}
+ .footer-links{gap:12px}
+}
 @media(max-width:760px){
  body.admin-mode #dashboard{padding:25px 0 50px}
  body.admin-mode #dashboard .dashgrid{grid-template-columns:1fr}
@@ -63,10 +94,14 @@ body.admin-mode #dashboard .admin-controls{background:#101b12;border:1px solid v
 </style>
 </head>
 <body>
-<header class="wrap nav">
-  <a class="brand wordmark" href="#home" aria-label="HustleCore">HUSTLE<span>CORE</span></a>
-  <nav class="navlinks"><a href="#services">Services</a><a href="#how">How it works</a><a href="#learn">Learning</a></nav>
+<header class="wrap nav" id="siteHeader">
+  <a class="brand wordmark" href="#home" aria-label="HustleCore"><img src="hustlecore-logo.jpg" alt=""/> <span class="brand-name">HUSTLE<span>CORE</span></span></a>
+  <nav class="navlinks public-nav"><a href="#services">Services</a><a href="#how">How it works</a><a href="#learn">Learning</a></nav>
+  <nav class="navlinks admin-nav" aria-label="Administrator navigation">
+    <a href="#adminOverview">Overview</a><a href="#adminRequestsSection">Customer requests</a><a href="#adminCustomersSection">Customers</a><a href="#adminReportsSection">Reports</a>
+  </nav>
   <div class="nav-actions"><button class="btn" onclick="openModal('login')">Log in</button><button class="btn primary" onclick="openModal('signup')">Get started</button></div>
+  <div class="admin-header-actions"><span class="admin-label">ADMIN</span><button class="btn" type="button" onclick="signOut()">Log out</button></div>
 </header>
 <main id="home">
   <div class="wrap hero">
@@ -85,7 +120,7 @@ body.admin-mode #dashboard .admin-controls{background:#101b12;border:1px solid v
   
 <section id="dashboard" class="dashboard-preview">
   <div class="wrap">
-    <div class="dashboard-top">
+    <div class="dashboard-top" id="adminOverview">
       <div>
         <div class="eyebrow">Your customer space</div>
         <h2 id="dashboardHeading">Your HustleCore dashboard</h2>
@@ -94,10 +129,13 @@ body.admin-mode #dashboard .admin-controls{background:#101b12;border:1px solid v
       <button class="btn" type="button" onclick="signOut()">Log out</button>
     </div>
 
-    <div class="dashgrid">
-      <div class="dashstat"><small>Your requests</small><b id="requestCount">0</b></div>
-      <div class="dashstat"><small>Awaiting payment / review</small><b id="activeCount">0</b></div>
-      <div class="dashstat"><small>Reports available</small><b id="reportCount">0</b></div>
+    <div class="dashgrid" id="customerOverview">
+      <div class="dashstat"><small>Total customers</small><b id="customerCount">0</b></div>
+      <div class="dashstat"><small>Store review requests</small><b id="requestCount">0</b></div>
+      <div class="dashstat"><small>Awaiting payment</small><b id="pendingCount">0</b></div>
+      <div class="dashstat"><small>Reviews in progress</small><b id="inProgressCount">0</b></div>
+      <div class="dashstat"><small>Completed reviews</small><b id="completedCount">0</b></div>
+      <div class="dashstat"><small>Reports delivered</small><b id="reportCount">0</b></div>
     </div>
 
     <div class="dashboard-columns">
@@ -136,17 +174,32 @@ body.admin-mode #dashboard .admin-controls{background:#101b12;border:1px solid v
       </div>
     </div>
 
-    <div id="adminPanel" class="dashbox admin-panel" hidden>
-      <div class="eyebrow">HustleCore team</div>
-      <h3>Administrator workspace</h3>
-      <p class="muted">Manage customer requests, record manually verified payments and deliver private reports.</p>
-      <div id="adminRequests"><p class="muted">Loading requests…</p></div>
+    <div id="adminPanel" class="admin-workspace" hidden>
+      <section class="dashbox admin-panel" id="adminRequestsSection">
+        <div class="eyebrow">Operations</div><h3>Customer review requests</h3>
+        <p class="muted">Review each submission, confirm Raenest payments manually, update progress and deliver completed reports.</p>
+        <div id="adminRequests"><p class="muted">Loading customer requests…</p></div>
+      </section>
+      <section class="dashbox admin-panel" id="adminCustomersSection">
+        <div class="eyebrow">Customer directory</div><h3>Registered customers</h3>
+        <p class="muted">Accounts that have registered with HustleCore.</p>
+        <div id="adminCustomers"><p class="muted">Loading customers…</p></div>
+      </section>
+      <section class="dashbox admin-panel" id="adminReportsSection">
+        <div class="eyebrow">Deliverables</div><h3>Reports delivered</h3>
+        <p class="muted">A record of private reports uploaded to customer dashboards.</p>
+        <div id="adminReports"><p class="muted">Loading reports…</p></div>
+      </section>
     </div>
   </div>
 </section>
 
 </main>
-<footer class="wrap footer"><div><strong class="brand wordmark">HUSTLE<span style="color:var(--yellow)">CORE</span></strong><div>Learn. Build. Grow.</div></div><div>© 2026 HustleCore. All rights reserved.</div><div><a href="#services">Services</a> &nbsp;·&nbsp; <a href="#how">How it works</a></div></footer>
+<footer class="wrap footer" id="siteFooter">
+  <div><strong class="brand wordmark"><span class="brand-name">HUSTLE<span>CORE</span></span></strong><div>Learn. Build. Grow.</div></div>
+  <div>© 2026 HustleCore. All rights reserved.</div>
+  <div class="footer-links"><a class="public-footer-link" href="#services">Services</a><a class="public-footer-link" href="#how">How it works</a><a href="https://www.instagram.com/thehustlecore/" target="_blank" rel="noopener noreferrer">@thehustlecore</a></div>
+</footer>
 <div class="modal-backdrop" id="modal" onclick="if(event.target===this)closeModal()"><div class="modal"><button class="close" onclick="closeModal()" aria-label="Close">×</button><div class="eyebrow">HustleCore account</div><h2 id="modalTitle">Create your account</h2><p id="modalText">The customer account system will be connected in the next stage.</p><form id="authForm" onsubmit="handleAuth(event)"><label class="field"><span>Email address</span><input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email" required></label><label class="field" id="passwordField"><span>Password</span><input id="authPassword" type="password" placeholder="At least 8 characters" minlength="8" autocomplete="current-password" required></label><button class="btn primary" id="authSubmit" style="width:100%" type="submit">Continue</button><p class="notice" id="formNotice" hidden></p></form><p class="muted" style="font-size:12px" id="authFootnote">New customers can create an account with their email and password.</p></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -260,12 +313,25 @@ async function refreshDashboardData(){
 
   const safeRequests=requests||[];
   const safeReports=reports||[];
-  document.getElementById("requestCount").textContent=safeRequests.length;
-  document.getElementById("activeCount").textContent=safeRequests.filter(r=>r.status!=="completed").length;
-  document.getElementById("reportCount").textContent=safeReports.length;
-  renderCustomerRequests(safeRequests);
-  await renderCustomerReports(safeReports);
-  if(isAdmin) renderAdminRequests(safeRequests,safeReports);
+  if(isAdmin){
+    const {data:customers,error:customersError}=await supabaseClient.from("profiles").select("id,full_name,role,created_at").eq("role","customer").order("created_at",{ascending:false});
+    if(customersError) throw customersError;
+    document.getElementById("customerCount").textContent=(customers||[]).length;
+    document.getElementById("requestCount").textContent=safeRequests.length;
+    document.getElementById("pendingCount").textContent=safeRequests.filter(r=>r.status==="awaiting_payment").length;
+    document.getElementById("inProgressCount").textContent=safeRequests.filter(r=>r.status==="paid"||r.status==="in_progress").length;
+    document.getElementById("completedCount").textContent=safeRequests.filter(r=>r.status==="completed").length;
+    document.getElementById("reportCount").textContent=safeReports.length;
+    renderAdminRequests(safeRequests,safeReports);
+    renderAdminCustomers(customers||[],safeRequests);
+    renderAdminReports(safeReports,safeRequests);
+  }else{
+    document.getElementById("requestCount").textContent=safeRequests.length;
+    document.getElementById("activeCount").textContent=safeRequests.filter(r=>r.status!=="completed").length;
+    document.getElementById("reportCount").textContent=safeReports.length;
+    renderCustomerRequests(safeRequests);
+    await renderCustomerReports(safeReports);
+  }
 }
 function renderCustomerRequests(requests){
   const host=document.getElementById("customerRequests");
@@ -290,6 +356,29 @@ async function renderCustomerReports(reports){
     }
   }
   host.innerHTML=items.join("");
+}
+function renderAdminCustomers(customers,requests){
+  const host=document.getElementById("adminCustomers");
+  if(!customers.length){host.innerHTML='<div class="empty-state">No customer accounts registered yet.</div>';return;}
+  host.innerHTML=customers.map(c=>{
+    const count=requests.filter(r=>r.user_id===c.id).length;
+    return `<div class="request-item">
+      <h4>${esc(c.full_name||"HustleCore customer")}</h4>
+      <div class="request-meta">Customer ID: ${esc(c.id)}<br>Joined ${esc(dateLabel(c.created_at))}<br>${count} store review request(s)</div>
+    </div>`;
+  }).join("");
+}
+function renderAdminReports(reports,requests){
+  const host=document.getElementById("adminReports");
+  if(!reports.length){host.innerHTML='<div class="empty-state">No reports have been delivered yet.</div>';return;}
+  host.innerHTML=reports.map(report=>{
+    const req=requests.find(r=>r.id===report.request_id);
+    return `<div class="request-item">
+      <h4>${esc(req?req.store_name:"Store review report")}</h4>
+      <div class="request-meta">Customer ID: ${esc(report.user_id)}<br>Delivered ${esc(dateLabel(report.created_at))}</div>
+      <span class="status-pill">Delivered</span>
+    </div>`;
+  }).join("");
 }
 function renderAdminRequests(requests,reports){
   const host=document.getElementById("adminRequests");
