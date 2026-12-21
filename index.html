@@ -98,7 +98,7 @@ body.admin-mode .footer{align-items:center}
   <a class="brand wordmark" href="#home" aria-label="HustleCore"><img src="hustlecore-logo.jpg" alt=""/> <span class="brand-name">HUSTLE<span>CORE</span></span></a>
   <nav class="navlinks public-nav"><a href="#services">Services</a><a href="#how">How it works</a><a href="#learn">Learning</a></nav>
   <nav class="navlinks admin-nav" aria-label="Administrator navigation">
-    <a href="#adminOverview">Overview</a><a href="#adminRequestsSection">Customer requests</a><a href="#adminCustomersSection">Customers</a><a href="#adminReportsSection">Reports</a>
+    <a href="#adminOverview">Overview</a><a href="#adminRequestsSection">Customer requests</a><a href="#adminReportsSection">Reports</a>
   </nav>
   <div class="nav-actions"><button class="btn" onclick="openModal('login')">Log in</button><button class="btn primary" onclick="openModal('signup')">Get started</button></div>
   <div class="admin-header-actions"><span class="admin-label">ADMIN</span><button class="btn" type="button" onclick="signOut()">Log out</button></div>
@@ -122,11 +122,10 @@ body.admin-mode .footer{align-items:center}
   <div class="wrap">
     <div class="dashboard-top" id="adminOverview">
       <div>
-        <div class="eyebrow">Your customer space</div>
+        <div class="eyebrow" id="dashboardEyebrow">Your customer space</div>
         <h2 id="dashboardHeading">Your HustleCore dashboard</h2>
         <p class="muted" id="dashboardWelcome">Your requests, updates and reports in one place.</p>
       </div>
-      <button class="btn" type="button" onclick="signOut()">Log out</button>
     </div>
 
     <div class="dashgrid" id="customerOverview">
@@ -286,6 +285,7 @@ async function loadDashboard(session){
     currentProfile=profile;
     const isAdmin=profile.role==="admin";
     document.body.classList.toggle("admin-mode",isAdmin);
+    document.getElementById("dashboardEyebrow").textContent=isAdmin ? "ADMIN WORKSPACE" : "YOUR CUSTOMER SPACE";
     document.getElementById("dashboardHeading").textContent=isAdmin ? "HustleCore Admin Console" : (profile.full_name ? "Welcome, "+profile.full_name : "Your HustleCore dashboard");
     document.getElementById("dashboardWelcome").textContent=isAdmin ? "Administrator access · Manage customer requests, payments and report delivery." : "Signed in as "+session.user.email;
     document.getElementById("adminPanel").hidden=!isAdmin;
