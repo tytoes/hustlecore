@@ -32,6 +32,31 @@
 .admin-controls .btn{width:100%}
 .small-btn{padding:8px 11px;font-size:12px}
 .empty-state{padding:14px;border:1px dashed var(--line);border-radius:9px;color:var(--muted);font-size:13px}
+
+.brand.wordmark{gap:0;display:inline-flex;align-items:center;white-space:nowrap;letter-spacing:-1.7px;font-size:25px}
+.brand.wordmark span{margin-left:0;padding-left:0}
+body.admin-mode>header,
+body.admin-mode>footer,
+body.admin-mode main>.hero,
+body.admin-mode main>section:not(#dashboard){display:none!important}
+body.admin-mode #dashboard{display:block!important;padding:42px 0 70px;min-height:100vh}
+body.admin-mode #dashboard .dashboard-columns{display:none!important}
+body.admin-mode #dashboard .admin-panel{display:block!important;margin-top:22px}
+body.admin-mode #dashboard .dashboard-top{padding-bottom:22px;border-bottom:1px solid var(--line);align-items:center}
+body.admin-mode #dashboard .dashboard-top h2{font-size:clamp(34px,5vw,52px)}
+body.admin-mode #dashboard .dashboard-top .eyebrow{font-size:12px}
+body.admin-mode #dashboard .dashgrid{grid-template-columns:repeat(3,minmax(0,1fr));margin:25px 0}
+body.admin-mode #dashboard .admin-panel{padding:30px}
+body.admin-mode #dashboard .admin-panel>h3{font-size:27px;margin:8px 0}
+body.admin-mode #dashboard .admin-item{padding:22px 0}
+body.admin-mode #dashboard .admin-controls{background:#101b12;border:1px solid var(--line);border-radius:12px;padding:16px}
+@media(max-width:760px){
+ body.admin-mode #dashboard{padding:25px 0 50px}
+ body.admin-mode #dashboard .dashgrid{grid-template-columns:1fr}
+ body.admin-mode #dashboard .admin-panel{padding:18px}
+ .brand.wordmark{font-size:22px}
+}
+
 @media(max-width:760px){.dashboard-columns,.form-two{grid-template-columns:1fr}.dashboard-top{align-items:flex-start}.admin-item{grid-template-columns:1fr}.dashboard-top h2{font-size:28px}}
 
 @media(max-width:760px){.navlinks{display:none}.hero{grid-template-columns:1fr;padding:58px 0 35px;gap:25px}.hero-card{min-height:260px}.grid,.steps,.feature{grid-template-columns:1fr}.section-head{display:block}.cta{display:block}.cta .btn{margin-top:18px}.dashgrid{grid-template-columns:1fr}.hero h1{letter-spacing:-2px}.wrap{width:min(100% - 30px,1120px)}}
@@ -39,7 +64,7 @@
 </head>
 <body>
 <header class="wrap nav">
-  <a class="brand" href="#home"><img src="hustlecore-logo.jpg" alt="HustleCore logo">HUSTLE<span>CORE</span></a>
+  <a class="brand wordmark" href="#home" aria-label="HustleCore">HUSTLE<span>CORE</span></a>
   <nav class="navlinks"><a href="#services">Services</a><a href="#how">How it works</a><a href="#learn">Learning</a></nav>
   <div class="nav-actions"><button class="btn" onclick="openModal('login')">Log in</button><button class="btn primary" onclick="openModal('signup')">Get started</button></div>
 </header>
@@ -121,7 +146,7 @@
 </section>
 
 </main>
-<footer class="wrap footer"><div><strong class="brand"><img src="hustlecore-logo.jpg" alt="HustleCore logo">HUSTLE<span style="color:var(--yellow)">CORE</span></strong><div>Learn. Build. Grow.</div></div><div>© 2026 HustleCore. All rights reserved.</div><div><a href="#services">Services</a> &nbsp;·&nbsp; <a href="#how">How it works</a></div></footer>
+<footer class="wrap footer"><div><strong class="brand wordmark">HUSTLE<span style="color:var(--yellow)">CORE</span></strong><div>Learn. Build. Grow.</div></div><div>© 2026 HustleCore. All rights reserved.</div><div><a href="#services">Services</a> &nbsp;·&nbsp; <a href="#how">How it works</a></div></footer>
 <div class="modal-backdrop" id="modal" onclick="if(event.target===this)closeModal()"><div class="modal"><button class="close" onclick="closeModal()" aria-label="Close">×</button><div class="eyebrow">HustleCore account</div><h2 id="modalTitle">Create your account</h2><p id="modalText">The customer account system will be connected in the next stage.</p><form id="authForm" onsubmit="handleAuth(event)"><label class="field"><span>Email address</span><input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email" required></label><label class="field" id="passwordField"><span>Password</span><input id="authPassword" type="password" placeholder="At least 8 characters" minlength="8" autocomplete="current-password" required></label><button class="btn primary" id="authSubmit" style="width:100%" type="submit">Continue</button><p class="notice" id="formNotice" hidden></p></form><p class="muted" style="font-size:12px" id="authFootnote">New customers can create an account with their email and password.</p></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -202,11 +227,16 @@ async function loadDashboard(session){
   section.scrollIntoView({behavior:"smooth",block:"start"});
   document.getElementById("dashboardWelcome").textContent="Signed in as "+session.user.email;
   try{
-    const {data:profile,error:profileError}=await supabaseClient.from("profiles").select("id,full_name,role").eq("id",session.user.id).single();
+    const {data:profile,error:profileError}=await supabaseClient.from("profiles").select("id,full_name,role").eq("id",session.user.id).maybeSingle();
     if(profileError) throw new Error("Your profile could not be loaded: "+profileError.message);
+    if(!profile) throw new Error("Your account profile is missing. Run the HustleCore Admin Account Setup SQL query, then refresh this page.");
     currentProfile=profile;
-    document.getElementById("dashboardHeading").textContent=profile.full_name ? "Welcome, "+profile.full_name : "Your HustleCore dashboard";
-    document.getElementById("adminPanel").hidden=profile.role!=="admin";
+    const isAdmin=profile.role==="admin";
+    document.body.classList.toggle("admin-mode",isAdmin);
+    document.getElementById("dashboardHeading").textContent=isAdmin ? "HustleCore Admin Console" : (profile.full_name ? "Welcome, "+profile.full_name : "Your HustleCore dashboard");
+    document.getElementById("dashboardWelcome").textContent=isAdmin ? "Administrator access · Manage customer requests, payments and report delivery." : "Signed in as "+session.user.email;
+    document.getElementById("adminPanel").hidden=!isAdmin;
+    document.querySelector(".nav-actions").style.display="none";
     await refreshDashboardData();
   }catch(error){
     setDashboardMessage("customerRequests",error.message || "We couldn't load your dashboard.");
@@ -356,6 +386,7 @@ async function signOut(){
   const {error}=await supabaseClient.auth.signOut();
   if(error){alert(error.message);return;}
   currentSession=null;currentProfile=null;
+  document.body.classList.remove("admin-mode");
   document.getElementById("dashboard").classList.remove("show");
   document.querySelector(".nav-actions").style.display="flex";
   window.scrollTo({top:0,behavior:"smooth"});
@@ -364,7 +395,9 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
   if(session && (event==="SIGNED_IN" || event==="TOKEN_REFRESHED")) loadDashboard(session);
   if(!session && event==="SIGNED_OUT"){
     currentSession=null;currentProfile=null;
+    document.body.classList.remove("admin-mode");
     document.getElementById("dashboard").classList.remove("show");
+    document.querySelector(".nav-actions").style.display="flex";
   }
 });
 supabaseClient.auth.getSession().then(({data,error})=>{
