@@ -33,10 +33,58 @@
   <section id="dashboard" class="dashboard-preview"><div class="wrap"><div class="eyebrow">Customer space</div><h2>Welcome to your dashboard.</h2><p class="muted">This is a visual preview. Account access and live order data will be connected in the next build stage.</p><div class="dashbox"><h3>Your overview</h3><div class="dashgrid"><div class="dashstat"><small>Review requests</small><b>—</b></div><div class="dashstat"><small>Current status</small><b>Not connected</b></div><div class="dashstat"><small>Reports</small><b>—</b></div></div><p class="notice">Preview only: customer authentication, payment status and private report access are not active yet.</p></div></div></section>
 </main>
 <footer class="wrap footer"><div><strong class="brand"><img src="hustlecore-logo.jpg" alt="HustleCore logo">HUSTLE<span style="color:var(--yellow)">CORE</span></strong><div>Learn. Build. Grow.</div></div><div>© 2026 HustleCore. All rights reserved.</div><div><a href="#services">Services</a> &nbsp;·&nbsp; <a href="#how">How it works</a></div></footer>
-<div class="modal-backdrop" id="modal" onclick="if(event.target===this)closeModal()"><div class="modal"><button class="close" onclick="closeModal()" aria-label="Close">×</button><div class="eyebrow">HustleCore account</div><h2 id="modalTitle">Create your account</h2><p id="modalText">The customer account system will be connected in the next stage.</p><form onsubmit="event.preventDefault();document.getElementById('formNotice').hidden=false"><label class="field"><span>Email address</span><input type="email" placeholder="you@example.com" required></label><label class="field" id="passwordField"><span>Password</span><input type="password" placeholder="At least 8 characters" minlength="8" required></label><button class="btn primary" style="width:100%" type="submit">Continue</button><p class="notice" id="formNotice" hidden>This is currently a design preview. No account has been created and no information has been submitted.</p></form><p class="muted" style="font-size:12px">We'll activate secure sign-in after connecting the database.</p></div></div>
+<div class="modal-backdrop" id="modal" onclick="if(event.target===this)closeModal()"><div class="modal"><button class="close" onclick="closeModal()" aria-label="Close">×</button><div class="eyebrow">HustleCore account</div><h2 id="modalTitle">Create your account</h2><p id="modalText">The customer account system will be connected in the next stage.</p><form id="authForm" onsubmit="handleAuth(event)"><label class="field"><span>Email address</span><input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email" required></label><label class="field" id="passwordField"><span>Password</span><input id="authPassword" type="password" placeholder="At least 8 characters" minlength="8" autocomplete="current-password" required></label><button class="btn primary" id="authSubmit" style="width:100%" type="submit">Continue</button><p class="notice" id="formNotice" hidden></p></form><p class="muted" style="font-size:12px" id="authFootnote">New customers can create an account with their email and password.</p></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-function openModal(mode){const login=mode==='login';document.getElementById('modalTitle').textContent=login?'Log in':'Create your account';document.getElementById('modalText').textContent=login?'Access to customer accounts will be enabled after setup.':'Create a HustleCore customer account when registration is activated.';document.getElementById('formNotice').hidden=true;document.getElementById('modal').classList.add('show')}
-function closeModal(){document.getElementById('modal').classList.remove('show')}
+const SUPABASE_URL = "https://fxcmtriybzuxxqjnrovy.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_yO1jB7tanNVAHgavx1xHDw_O2kp0kx8";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let authMode = "signup";
+function openModal(mode){
+  authMode = mode === "login" ? "login" : "signup";
+  document.getElementById("modalTitle").textContent = authMode === "login" ? "Log in to HustleCore" : "Create your account";
+  document.getElementById("modalText").textContent = authMode === "login" ? "Welcome back. Enter your account details." : "Create your customer account using your email address.";
+  document.getElementById("authSubmit").textContent = authMode === "login" ? "Log in" : "Create account";
+  document.getElementById("formNotice").hidden = true;
+  document.getElementById("authForm").reset();
+  document.getElementById("modal").classList.add("show");
+}
+function closeModal(){document.getElementById("modal").classList.remove("show")}
+async function handleAuth(event){
+  event.preventDefault();
+  const email=document.getElementById("authEmail").value.trim();
+  const password=document.getElementById("authPassword").value;
+  const button=document.getElementById("authSubmit");
+  const notice=document.getElementById("formNotice");
+  button.disabled=true; button.textContent="Please wait…"; notice.hidden=true;
+  try{
+    let result;
+    if(authMode==="signup"){
+      result=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin}});
+    } else {
+      result=await supabaseClient.auth.signInWithPassword({email,password});
+    }
+    if(result.error) throw result.error;
+    notice.textContent=(authMode==="signup" && !result.data.session)
+      ? "Account request received. Check your email for the confirmation link before logging in."
+      : "You're signed in as "+email+". Your customer dashboard connection is the next setup stage.";
+    notice.hidden=false;
+  }catch(error){
+    notice.textContent=error.message || "Something went wrong. Please try again.";
+    notice.hidden=false;
+  }finally{
+    button.disabled=false;
+    button.textContent=authMode==="login"?"Log in":"Create account";
+  }
+}
+supabaseClient.auth.getSession().then(({data})=>{
+  if(data.session){
+    const section=document.getElementById("dashboard");
+    section.classList.add("show");
+    const p=section.querySelector(".muted");
+    if(p) p.textContent="Signed in as "+data.session.user.email+". Your private order dashboard will be connected next.";
+  }
+});
 </script>
 </body>
 </html>
