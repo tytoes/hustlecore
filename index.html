@@ -54,7 +54,35 @@ body.admin-mode #dashboard .admin-controls{background:#101b12;border:1px solid v
 body.admin-mode .public-nav,
 body.admin-mode .nav-actions,
 body.admin-mode .public-footer-link{display:none!important}
-.admin-nav,.admin-header-actions{display:none}
+.admin-nav,.admin-header-actions,.customer-nav,.customer-header-actions{display:none}
+.customer-nav{align-items:center;gap:18px}
+.text-nav{border:0;background:transparent;color:#c9c9c4;padding:8px 0;font-size:13px;font-weight:700}
+.text-nav.active,.text-nav:hover{color:var(--yellow)}
+.customer-header-actions{align-items:center;gap:12px}
+.customer-view[hidden]{display:none!important}
+.customer-view{display:block}
+.customer-page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin:18px 0 22px}
+.customer-page-head h3{font-size:26px;margin:5px 0}
+.customer-overview-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;margin:20px 0}
+.customer-feature{background:linear-gradient(145deg,#263f27,#17251a);border:1px solid #405a38;border-radius:16px;padding:26px}
+.customer-feature .price{font-size:32px;color:var(--yellow);margin:10px 0}
+.customer-mini-card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:22px}
+.customer-mini-card h3{margin:5px 0 8px}
+.customer-mini-card p{color:var(--muted);font-size:14px}
+.customer-list-card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:22px;margin-top:16px}
+.auth-divider{display:flex;align-items:center;gap:12px;color:#8f988c;font-size:11px;margin:16px 0}
+.auth-divider:before,.auth-divider:after{content:"";height:1px;background:#3b443a;flex:1}
+.google-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#f7f8f6;color:#202520;border:1px solid #d7ddd5;border-radius:9px;padding:12px 15px;font-weight:750}
+.google-btn:hover{filter:brightness(.96)}
+.google-mark{font-weight:900;font-size:18px;color:#4285f4}
+body.customer-mode .customer-nav,body.customer-mode .customer-header-actions{display:flex}
+body.customer-mode .public-nav,body.customer-mode .nav-actions{display:none!important}
+body.customer-mode .nav{height:auto;min-height:78px;flex-wrap:wrap;gap:12px;padding:12px 0}
+body.customer-mode .customer-nav{order:3;width:100%;overflow-x:auto;gap:22px}
+body.customer-mode .customer-nav button{white-space:nowrap}
+body.customer-mode .customer-header-actions{margin-left:auto}
+@media(max-width:760px){.customer-overview-grid{grid-template-columns:1fr}.customer-page-head{align-items:flex-start;flex-direction:column}.customer-nav{width:100%;overflow-x:auto}}
+
 .admin-header-actions{align-items:center;gap:14px}
 .admin-label{font-size:10px;letter-spacing:2px;font-weight:900;color:var(--yellow)}
 .brand.wordmark{gap:8px;display:inline-flex;align-items:center;white-space:nowrap;letter-spacing:-1.7px;font-size:24px}
@@ -117,6 +145,19 @@ body.admin-mode .public-footer-link{display:block!important}
 @media(max-width:760px){.footer{grid-template-columns:1fr 1fr;gap:26px 18px;padding:30px 0 24px}.footer-brand-block{grid-column:1/-1}.footer-brand{font-size:23px!important}.footer-socials{grid-column:2;grid-row:2}.footer-middle{grid-column:1;grid-row:2}}
 @media(max-width:430px){.footer{grid-template-columns:1fr}.footer-brand-block,.footer-middle,.footer-socials{grid-column:1;grid-row:auto}.footer-brand img{width:44px!important;height:44px!important}}
 
+
+/* Customer portal: keep business metrics out of the customer view. */
+body:not(.admin-mode) #customerOverview{display:none!important}
+.customer-home{display:none;grid-template-columns:1.15fr .85fr;gap:16px;margin:20px 0 24px}
+.customer-action-card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:22px}
+.customer-action-card h3{margin:7px 0 8px}
+.customer-action-card p{color:var(--muted);font-size:14px}
+.customer-action-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.customer-action-row a,.customer-action-row button{display:inline-flex;align-items:center;justify-content:center}
+body:not(.admin-mode) #dashboard.show .customer-home{display:grid}
+body.admin-mode #dashboard .customer-home{display:none!important}
+@media(max-width:760px){.customer-home{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -126,8 +167,14 @@ body.admin-mode .public-footer-link{display:block!important}
   <nav class="navlinks admin-nav" aria-label="Administrator navigation">
     <a href="#adminOverview">Overview</a><a href="#adminRequestsSection">Customer requests</a><a href="#adminReportsSection">Reports</a>
   </nav>
+  <nav class="navlinks customer-nav" id="customerNav" aria-label="Customer navigation">
+    <button type="button" class="text-nav active" data-customer-view="overview" onclick="showCustomerView('overview')">Overview</button>
+    <button type="button" class="text-nav" data-customer-view="request" onclick="showCustomerView('request')">Request a review</button>
+    <button type="button" class="text-nav" data-customer-view="reports" onclick="showCustomerView('reports')">My reports</button>
+  </nav>
   <div class="nav-actions"><button class="btn" onclick="openModal('login')">Log in</button><button class="btn primary" onclick="openModal('signup')">Get started</button></div>
   <div class="admin-header-actions"><span class="admin-label">ADMIN</span><button class="btn" type="button" onclick="signOut()">Log out</button></div>
+  <div class="customer-header-actions"><button class="btn" type="button" onclick="signOut()">Log out</button></div>
 </header>
 <main id="home">
   <div class="wrap hero">
@@ -137,7 +184,7 @@ body.admin-mode .public-footer-link{display:block!important}
   <section id="services"><div class="wrap"><div class="section-head"><div><div class="eyebrow">What we offer</div><h2>Support for your next move.</h2></div><p>Start with a practical store review or build your knowledge with our learning resources.</p></div>
   <div class="grid">
     <article class="card"><div class="tag">For store owners</div><h3>Written Store Review</h3><p>A structured review of your store's presentation and shopping experience, with practical recommendations you can act on.</p><div class="price">$19 <small>introductory offer · first five customers</small></div><ul class="list"><li>Homepage and navigation review</li><li>Product page and mobile experience</li><li>Trust and shopping journey checks</li><li>Prioritised action plan</li></ul><button class="btn primary" onclick="openModal('signup')">Request a review</button></article>
-    <article class="card"><div class="tag">Learn at your pace</div><h3>90-Day Dropshipping Guide</h3><p>A guided learning resource designed to help you understand the foundations and work through your next steps.</p><div class="price">$30 <small>planned guide</small></div><ul class="list"><li>Structured 90-day learning path</li><li>Practical topics and checkpoints</li><li>Build a stronger foundation</li><li>Learn before you scale</li></ul><button class="btn" onclick="openModal('signup')">Join the learning list</button></article>
+    <article class="card"><div class="tag">Learn at your pace</div><h3>90-Day Dropshipping Guide</h3><p>A guided learning resource designed to help you understand the foundations and work through your next steps.</p><div class="price">$30 <small>90-day learning guide</small></div><ul class="list"><li>Structured 90-day learning path</li><li>Practical topics and checkpoints</li><li>Build a stronger foundation</li><li>Learn before you scale</li></ul><a class="btn primary" href="https://thehustlecore.gumroad.com/l/pvvxso/Hustlecore25" target="_blank" rel="noopener noreferrer">Get the 90-Day Guide ↗</a></article>
     <article class="card"><div class="tag">Coming later</div><h3>Learning & Mentorship</h3><p>More practical resources, training and support for people building their e-commerce skills.</p><div class="price">Coming soon</div><ul class="list"><li>Educational resources</li><li>Practical business lessons</li><li>Community opportunities</li><li>Future mentorship programmes</li></ul><button class="btn" onclick="openModal('signup')">Stay informed</button></article>
   </div></div></section>
   <section id="how"><div class="wrap"><div class="section-head"><div><div class="eyebrow">Simple process</div><h2>From first step to clear next steps.</h2></div></div><div class="steps"><div class="step"><b>01 · Create your account</b><p>Set up your customer profile to keep your requests and updates together.</p></div><div class="step"><b>02 · Tell us what you need</b><p>Share your store details and the areas where you want feedback.</p></div><div class="step"><b>03 · Receive your review</b><p>Once payment is verified, we review your store and send your report.</p></div></div></div></section>
@@ -154,49 +201,56 @@ body.admin-mode .public-footer-link{display:block!important}
       </div>
     </div>
 
-    <div class="dashgrid" id="customerOverview">
-      <div class="dashstat"><small>Total customers</small><b id="customerCount">0</b></div>
-      <div class="dashstat"><small>Store review requests</small><b id="requestCount">0</b></div>
-      <div class="dashstat"><small>Awaiting payment</small><b id="pendingCount">0</b></div>
-      <div class="dashstat"><small>Reviews in progress</small><b id="inProgressCount">0</b></div>
-      <div class="dashstat"><small>Completed reviews</small><b id="completedCount">0</b></div>
-      <div class="dashstat"><small>Reports delivered</small><b id="reportCount">0</b></div>
+    <div class="customer-view" id="customerOverviewPage">
+      <div class="customer-overview-grid">
+        <div class="customer-feature">
+          <div class="eyebrow">Your learning space</div>
+          <h3>90-Day Dropshipping Guide</h3>
+          <p>Build your e-commerce knowledge with a structured learning resource you can work through at your own pace.</p>
+          <div class="price">$30 <small>one-time purchase</small></div>
+          <a class="btn primary" href="https://thehustlecore.gumroad.com/l/pvvxso/Hustlecore25" target="_blank" rel="noopener noreferrer">Get the 90-Day Guide ↗</a>
+        </div>
+        <div class="customer-mini-card">
+          <div class="eyebrow">Need feedback?</div>
+          <h3>Request a store review</h3>
+          <p>Share your store details and receive a practical review with prioritised recommendations.</p>
+          <button class="btn primary" type="button" onclick="showCustomerView('request')">Start a request →</button>
+        </div>
+      </div>
+      <div class="customer-list-card">
+        <div class="dashboard-box-head"><div><div class="eyebrow">Your activity</div><h3>Store review requests</h3></div><button class="btn" type="button" onclick="showCustomerView('request')">New request</button></div>
+        <div id="customerRequests"><p class="muted">Loading your requests…</p></div>
+      </div>
+      <div class="customer-list-card">
+        <div class="dashboard-box-head"><div><div class="eyebrow">Your files</div><h3>Recent reports</h3></div><button class="btn" type="button" onclick="showCustomerView('reports')">View all reports</button></div>
+        <div id="customerReportsPreview"><p class="muted">Loading your reports…</p></div>
+      </div>
     </div>
 
-    <div class="dashboard-columns">
+    <div class="customer-view" id="customerRequestPage" hidden>
+      <div class="customer-page-head"><div><div class="eyebrow">Store review</div><h3>Tell us about your store</h3><p class="muted">Complete the form below. Your request will be saved to your HustleCore account.</p></div><button class="btn" type="button" onclick="showCustomerView('overview')">← Back to overview</button></div>
       <div class="dashbox">
-        <div class="dashboard-box-head">
-          <div><div class="eyebrow">Start here</div><h3>Request a store review</h3></div>
-          <span class="price">$19 <small>introductory offer</small></span>
-        </div>
-        <p class="muted">Share your store details and tell us where you'd like feedback. Your request will be saved to your account.</p>
+        <div class="dashboard-box-head"><div><div class="eyebrow">Written store review</div><h3>Review request details</h3></div><span class="price">$19 <small>introductory offer</small></span></div>
         <form id="reviewRequestForm" onsubmit="submitReviewRequest(event)">
           <label class="field"><span>Store name *</span><input id="storeName" maxlength="120" required placeholder="Your store or brand name"></label>
           <label class="field"><span>Store URL *</span><input id="storeUrl" type="url" required placeholder="https://yourstore.com"></label>
           <div class="form-two">
-            <label class="field"><span>Store platform</span>
-              <select id="storePlatform"><option value="">Choose platform</option><option>Shopify</option><option>WooCommerce</option><option>Wix</option><option>BigCommerce</option><option>Squarespace</option><option>Other / Not sure</option></select>
-            </label>
+            <label class="field"><span>Store platform</span><select id="storePlatform"><option value="">Choose platform</option><option>Shopify</option><option>WooCommerce</option><option>Wix</option><option>BigCommerce</option><option>Squarespace</option><option>Other / Not sure</option></select></label>
             <label class="field"><span>Store category</span><input id="storeCategory" maxlength="100" placeholder="e.g. Fashion, beauty, gadgets"></label>
           </div>
-          <label class="field"><span>Target market</span><input id="targetMarket" maxlength="120" placeholder="e.g. Nigeria, United States, worldwide"></label>
-          <label class="field"><span>What should we focus on?</span>
-            <select id="reviewFocus"><option value="Full store review">Full store review</option><option>Homepage and first impression</option><option>Product pages and presentation</option><option>Mobile shopping experience</option><option>Trust, shipping and returns</option><option>Cart and checkout journey</option></select>
-          </label>
+          <label class="field"><span>Target market</span><input id="targetMarket" maxlength="120" placeholder="e.g. United States, worldwide"></label>
+          <label class="field"><span>What should we focus on?</span><select id="reviewFocus"><option value="Full store review">Full store review</option><option>Homepage and first impression</option><option>Product pages and presentation</option><option>Mobile shopping experience</option><option>Trust, shipping and returns</option><option>Cart and checkout journey</option></select></label>
           <label class="field"><span>Anything else we should know? (optional)</span><textarea id="customerNotes" rows="4" maxlength="1500" placeholder="Tell us about your store goals or any specific concerns."></textarea></label>
           <button class="btn primary" id="requestSubmit" type="submit">Submit review request</button>
           <p class="form-feedback" id="requestFeedback" role="status" aria-live="polite"></p>
         </form>
-        <p class="notice">Submitting a request does not confirm payment. HustleCore checks Raenest payments manually and updates your request when payment is verified. We do not guarantee sales or business results.</p>
+        <p class="notice">Submitting a request does not confirm payment. HustleCore currently verifies review payments manually and updates your request when payment is confirmed. We do not guarantee sales or business results.</p>
       </div>
+    </div>
 
-      <div class="dashbox">
-        <div class="eyebrow">Your activity</div><h3>Review requests</h3>
-        <div id="customerRequests"><p class="muted">Loading your requests…</p></div>
-        <div class="divider-line"></div>
-        <div class="eyebrow">Your files</div><h3>Completed reports</h3>
-        <div id="customerReports"><p class="muted">Loading your reports…</p></div>
-      </div>
+    <div class="customer-view" id="customerReportsPage" hidden>
+      <div class="customer-page-head"><div><div class="eyebrow">Your files</div><h3>My reports</h3><p class="muted">Your completed store review reports are private to your account.</p></div><button class="btn" type="button" onclick="showCustomerView('overview')">← Back to overview</button></div>
+      <div class="dashbox"><div id="customerReports"><p class="muted">Loading your reports…</p></div></div>
     </div>
 
     <div id="adminPanel" class="admin-workspace" hidden>
@@ -249,7 +303,7 @@ body.admin-mode .public-footer-link{display:block!important}
     <span>Follow our journey and connect with the community.</span>
   </div>
 </footer>
-<div class="modal-backdrop" id="modal" onclick="if(event.target===this)closeModal()"><div class="modal"><button class="close" onclick="closeModal()" aria-label="Close">×</button><div class="eyebrow">HustleCore account</div><h2 id="modalTitle">Create your account</h2><p id="modalText">The customer account system will be connected in the next stage.</p><form id="authForm" onsubmit="handleAuth(event)"><label class="field"><span>Email address</span><input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email" required></label><label class="field" id="passwordField"><span>Password</span><input id="authPassword" type="password" placeholder="At least 8 characters" minlength="8" autocomplete="current-password" required></label><button class="btn primary" id="authSubmit" style="width:100%" type="submit">Continue</button><p class="notice" id="formNotice" hidden></p></form><p class="muted" style="font-size:12px" id="authFootnote">New customers can create an account with their email and password.</p></div></div>
+<div class="modal-backdrop" id="modal" onclick="if(event.target===this)closeModal()"><div class="modal"><button class="close" onclick="closeModal()" aria-label="Close">×</button><div class="eyebrow">HustleCore account</div><h2 id="modalTitle">Create your account</h2><p id="modalText">Sign in to access your private HustleCore customer space.</p><form id="authForm" onsubmit="handleAuth(event)"><label class="field"><span>Email address</span><input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email" required></label><label class="field" id="passwordField"><span>Password</span><input id="authPassword" type="password" placeholder="At least 8 characters" minlength="8" autocomplete="current-password" required></label><button class="btn primary" id="authSubmit" style="width:100%" type="submit">Continue</button><p class="notice" id="formNotice" hidden></p></form><div class="auth-divider">OR CONTINUE WITH</div><button class="google-btn" type="button" onclick="signInWithGoogle()"><span class="google-mark">G</span> Continue with Google</button><p class="muted" style="font-size:12px" id="authFootnote">Use your email and password, or continue securely with Google.</p></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = "https://fxcmtriybzuxxqjnrovy.supabase.co";
@@ -305,6 +359,17 @@ async function handleAuth(event){
     button.textContent=authMode==="login"?"Log in":"Create account";
   }
 }
+async function signInWithGoogle(){
+  const button=document.querySelector(".google-btn");
+  if(button){button.disabled=true;button.textContent="Connecting to Google…";}
+  try{
+    const {error}=await supabaseClient.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin}});
+    if(error) throw error;
+  }catch(error){
+    showNotice(error.message || "Google sign-in could not be started. Please try again.",true);
+    if(button){button.disabled=false;button.innerHTML='<span class="google-mark">G</span> Continue with Google';}
+  }
+}
 function esc(value){
   return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
@@ -335,10 +400,14 @@ async function loadDashboard(session){
     currentProfile=profile;
     const isAdmin=profile.role==="admin";
     document.body.classList.toggle("admin-mode",isAdmin);
+    document.body.classList.toggle("customer-mode",!isAdmin);
     document.getElementById("dashboardEyebrow").textContent=isAdmin ? "ADMIN WORKSPACE" : "YOUR CUSTOMER SPACE";
-    document.getElementById("dashboardHeading").textContent=isAdmin ? "HustleCore Admin Console" : (profile.full_name ? "Welcome, "+profile.full_name : "Your HustleCore dashboard");
-    document.getElementById("dashboardWelcome").textContent=isAdmin ? "Administrator access · Manage customer requests, payments and report delivery." : "Signed in as "+session.user.email;
+    const accountName=profile.full_name || session.user.user_metadata?.full_name || session.user.user_metadata?.name || session.user.email?.split("@")[0] || "there";
+    document.getElementById("dashboardHeading").textContent=isAdmin ? "HustleCore Admin Console" : "Welcome, "+accountName.split(" ")[0]+"!";
+    document.getElementById("dashboardWelcome").textContent=isAdmin ? "Administrator access · Manage customer requests, payments and report delivery." : "Your requests, progress and reports — all in one place.";
+    if(!isAdmin) showCustomerView("overview");
     document.getElementById("adminPanel").hidden=!isAdmin;
+    document.getElementById("customerOverview").hidden=!isAdmin;
     document.querySelector(".nav-actions").style.display="none";
     await refreshDashboardData();
   }catch(error){
@@ -376,12 +445,19 @@ async function refreshDashboardData(){
     renderAdminCustomers(customers||[],safeRequests);
     renderAdminReports(safeReports,safeRequests);
   }else{
-    document.getElementById("requestCount").textContent=safeRequests.length;
-    document.getElementById("activeCount").textContent=safeRequests.filter(r=>r.status!=="completed").length;
-    document.getElementById("reportCount").textContent=safeReports.length;
     renderCustomerRequests(safeRequests);
     await renderCustomerReports(safeReports);
+    await renderCustomerReportsPreview(safeReports);
   }
+}
+function showCustomerView(view){
+  const views={overview:"customerOverviewPage",request:"customerRequestPage",reports:"customerReportsPage"};
+  Object.entries(views).forEach(([key,id])=>{
+    const el=document.getElementById(id);
+    if(el) el.hidden=key!==view;
+  });
+  document.querySelectorAll("[data-customer-view]").forEach(button=>button.classList.toggle("active",button.dataset.customerView===view));
+  if(view!=="overview") document.getElementById("dashboard").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function renderCustomerRequests(requests){
   const host=document.getElementById("customerRequests");
@@ -404,6 +480,18 @@ async function renderCustomerReports(reports){
     }else{
       items.push(`<div class="report-item"><h4>Store review report</h4><div class="request-meta">Available ${esc(dateLabel(report.created_at))}</div><a class="btn primary small-btn" href="${esc(data.signedUrl)}" target="_blank" rel="noopener noreferrer">Open private report</a></div>`);
     }
+  }
+  host.innerHTML=items.join("");
+}
+async function renderCustomerReportsPreview(reports){
+  const host=document.getElementById("customerReportsPreview");
+  if(!host) return;
+  if(!reports.length){host.innerHTML='<div class="empty-state">No reports have been delivered yet. Your completed report will appear here.</div>';return;}
+  const latest=reports.slice(0,2);
+  const items=[];
+  for(const report of latest){
+    const {data,error}=await supabaseClient.storage.from("hustlecore-reports").createSignedUrl(report.file_path,3600);
+    items.push(error?'<div class="report-item"><h4>Store review report</h4><p class="request-meta">The file link is temporarily unavailable.</p></div>':`<div class="report-item"><h4>Store review report</h4><div class="request-meta">Available ${esc(dateLabel(report.created_at))}</div><a class="btn small-btn" href="${esc(data.signedUrl)}" target="_blank" rel="noopener noreferrer">Open report ↗</a></div>`);
   }
   host.innerHTML=items.join("");
 }
@@ -525,7 +613,7 @@ async function signOut(){
   const {error}=await supabaseClient.auth.signOut();
   if(error){alert(error.message);return;}
   currentSession=null;currentProfile=null;
-  document.body.classList.remove("admin-mode");
+  document.body.classList.remove("admin-mode","customer-mode");
   document.getElementById("dashboard").classList.remove("show");
   document.querySelector(".nav-actions").style.display="flex";
   window.scrollTo({top:0,behavior:"smooth"});
@@ -534,7 +622,7 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
   if(session && (event==="SIGNED_IN" || event==="TOKEN_REFRESHED")) loadDashboard(session);
   if(!session && event==="SIGNED_OUT"){
     currentSession=null;currentProfile=null;
-    document.body.classList.remove("admin-mode");
+    document.body.classList.remove("admin-mode","customer-mode");
     document.getElementById("dashboard").classList.remove("show");
     document.querySelector(".nav-actions").style.display="flex";
   }
