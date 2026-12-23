@@ -504,14 +504,14 @@ async function refreshDashboardData(){
     if(customersError) throw customersError;
     const registeredCount=(customers||[]).length;
     const paidClientIds=new Set(safeRequests
-      .filter(r=>["paid","in_progress","completed"].includes(r.status))
+      .filter(r=>["paid","in_progress","delivered"].includes(r.status))
       .map(r=>r.user_id));
     const paidClients=paidClientIds.size;
     document.getElementById("totalUsersCount").textContent=registeredCount;
     document.getElementById("paidReviewClientsCount").textContent=paidClients;
     document.getElementById("pendingPaymentsCount").textContent=safeRequests.filter(r=>r.status==="awaiting_payment").length;
     document.getElementById("reviewsInProgressCount").textContent=safeRequests.filter(r=>r.status==="in_progress").length;
-    document.getElementById("completedReviewsCount").textContent=safeRequests.filter(r=>r.status==="completed").length;
+    document.getElementById("completedReviewsCount").textContent=safeRequests.filter(r=>r.status==="delivered").length;
     document.getElementById("adminReportsCount").textContent=safeReports.length;
     renderAdminRequests(safeRequests,safeReports,safePayments);
     renderAdminReports(safeReports,safeRequests);
@@ -612,7 +612,8 @@ function renderAdminRequests(requests,reports,payments=[]){
             <option value="awaiting_payment" ${r.status==="awaiting_payment"?"selected":""}>Awaiting payment</option>
             <option value="paid" ${r.status==="paid"?"selected":""}>Payment confirmed</option>
             <option value="in_progress" ${r.status==="in_progress"?"selected":""}>In progress</option>
-            <option value="completed" ${r.status==="completed"?"selected":""}>Completed</option>
+            <option value="delivered" ${r.status==="delivered"?"selected":""}>Report delivered</option>
+            <option value="cancelled" ${r.status==="cancelled"?"selected":""}>Cancelled</option>
           </select>
         </label>
         <button class="btn small-btn" type="button" onclick="updateRequestStatus('${esc(r.id)}')">Save status</button>
@@ -737,7 +738,7 @@ async function uploadReport(requestId,userId){
     if(uploadError) throw uploadError;
     const {error:recordError}=await supabaseClient.from("review_reports").insert({request_id:requestId,user_id:userId,file_path:filePath});
     if(recordError) throw recordError;
-    const {error:statusError}=await supabaseClient.from("store_review_requests").update({status:"completed"}).eq("id",requestId);
+    const {error:statusError}=await supabaseClient.from("store_review_requests").update({status:"delivered"}).eq("id",requestId);
     if(statusError) throw statusError;
     feedback.textContent="Report uploaded and delivered to the customer's private dashboard.";
     await refreshDashboardData();
