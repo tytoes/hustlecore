@@ -179,6 +179,9 @@ body:not(.admin-mode) .admin-nav,
 body:not(.admin-mode) .admin-header-actions{display:none!important}
 body.admin-mode #dashboardEyebrow,
 body.admin-mode .admin-label{color:#fff!important}
+body.admin-mode .dashboard-top .eyebrow{color:#fff!important}
+.footer,.footer p,.footer small,.footer span,.footer a,.footer strong{color:#fff!important}
+.footer a:hover{color:var(--yellow)!important}
 body.admin-mode .admin-nav a{color:#fff}
 .footer-brand .brand-name,
 .footer-brand .brand-name span{color:#fff!important}
@@ -233,10 +236,12 @@ body.admin-mode .admin-nav a{color:#fff}
     </div>
 
     <div class="admin-overview-metrics" id="adminOverviewMetrics">
-      <div class="dashstat"><small>Registered customers</small><b id="totalUsersCount">—</b></div>
-      <div class="dashstat"><small>Paid store-review clients</small><b id="paidReviewClientsCount">—</b></div>
-      <div class="dashstat"><small>Other registered users</small><b id="otherUsersCount">—</b></div>
-      <div class="dashstat"><small>Reports delivered</small><b id="adminReportsCount">—</b></div>
+      <div class="dashstat"><small>Registered Users</small><b id="totalUsersCount">—</b></div>
+      <div class="dashstat"><small>Paid Clients</small><b id="paidReviewClientsCount">—</b></div>
+      <div class="dashstat"><small>Pending Payments</small><b id="pendingPaymentsCount">—</b></div>
+      <div class="dashstat"><small>Reviews In Progress</small><b id="reviewsInProgressCount">—</b></div>
+      <div class="dashstat"><small>Completed Reviews</small><b id="completedReviewsCount">—</b></div>
+      <div class="dashstat"><small>Reports Delivered</small><b id="adminReportsCount">—</b></div>
     </div>
 
     <div class="customer-view" id="customerOverviewPage">
@@ -479,7 +484,9 @@ async function refreshDashboardData(){
     const paidClients=paidClientIds.size;
     document.getElementById("totalUsersCount").textContent=registeredCount;
     document.getElementById("paidReviewClientsCount").textContent=paidClients;
-    document.getElementById("otherUsersCount").textContent=Math.max(0,registeredCount-paidClients);
+    document.getElementById("pendingPaymentsCount").textContent=safeRequests.filter(r=>r.status==="awaiting_payment").length;
+    document.getElementById("reviewsInProgressCount").textContent=safeRequests.filter(r=>r.status==="in_progress").length;
+    document.getElementById("completedReviewsCount").textContent=safeRequests.filter(r=>r.status==="completed").length;
     document.getElementById("adminReportsCount").textContent=safeReports.length;
     renderAdminRequests(safeRequests,safeReports);
     renderAdminReports(safeReports,safeRequests);
