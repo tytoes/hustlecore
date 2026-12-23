@@ -287,7 +287,26 @@ body.admin-mode .admin-nav a{color:#fff}
           <button class="btn primary" id="requestSubmit" type="submit">Submit review request</button>
           <p class="form-feedback" id="requestFeedback" role="status" aria-live="polite"></p>
         </form>
-        <p class="notice">Submitting a request does not confirm payment. HustleCore currently verifies review payments manually and updates your request when payment is confirmed. We do not guarantee sales or business results.</p>
+        <section class="dashbox" id="reviewPaymentPanel" hidden style="margin-top:22px">
+          <div class="eyebrow">Payment step</div><h3>Pay for your store review</h3>
+          <p class="muted">Transfer exactly <strong>$19 USD</strong> using the Raenest receiving details below. Use your request reference as the transfer description if supported.</p>
+          <div class="request-item"><h4>Raenest · USD receiving account</h4>
+            <div class="request-meta"><strong>Account name:</strong> Daniel Samson<br><strong>Account number:</strong> 211458172975<br><strong>Bank:</strong> Lead Bank<br><strong>Amount:</strong> $19 USD</div>
+            <button class="btn small-btn" type="button" onclick="copyPaymentDetails()">Copy payment details</button>
+          </div>
+          <form id="reviewPaymentForm" onsubmit="submitReviewPayment(event)" style="margin-top:18px">
+            <label class="field"><span>Name used for payment *</span><input id="paymentPayerName" maxlength="120" required placeholder="Name on the sending account"></label>
+            <div class="form-two">
+              <label class="field"><span>Transaction reference / ID *</span><input id="paymentReference" maxlength="160" required placeholder="Raenest transfer reference"></label>
+              <label class="field"><span>Payment date *</span><input id="paymentDate" type="date" required></label>
+            </div>
+            <label class="field"><span>Payment evidence (image or PDF) *</span><input id="paymentProof" type="file" accept="image/png,image/jpeg,image/webp,application/pdf" required></label>
+            <button class="btn primary" id="paymentSubmit" type="submit">Submit payment for verification</button>
+            <p class="form-feedback" id="paymentFeedback" role="status" aria-live="polite"></p>
+          </form>
+          <p class="notice">Your payment is not confirmed when you submit this form. HustleCore will check the transfer manually and update your request.</p>
+        </section>
+        <p class="notice">Submitting a request does not confirm payment. Your store review begins only after HustleCore verifies your Raenest transfer. We do not guarantee sales or business results.</p>
       </div>
     </div>
 
@@ -353,6 +372,7 @@ let authMode = "signup";
 let currentSession = null;
 let currentProfile = null;
 let dashboardBusy = false;
+let activePaymentRequestId = null;
 
 function openModal(mode){
   authMode = mode === "login" ? "login" : "signup";
@@ -471,9 +491,14 @@ async function refreshDashboardData(){
   if(!isAdmin) reportQuery=reportQuery.eq("user_id",currentSession.user.id);
   const {data:reports,error:reportError}=await reportQuery;
   if(reportError) throw reportError;
+  let paymentQuery=supabaseClient.from("review_payment_submissions").select("*").order("created_at",{ascending:false});
+  if(!isAdmin) paymentQuery=paymentQuery.eq("user_id",currentSession.user.id);
+  const {data:payments,error:paymentError}=await paymentQuery;
+  if(paymentError) throw paymentError;
 
   const safeRequests=requests||[];
   const safeReports=reports||[];
+  const safePayments=payments||[];
   if(isAdmin){
     const {data:customers,error:customersError}=await supabaseClient.from("profiles").select("id,full_name,role,created_at").eq("role","customer").order("created_at",{ascending:false});
     if(customersError) throw customersError;
@@ -488,10 +513,10 @@ async function refreshDashboardData(){
     document.getElementById("reviewsInProgressCount").textContent=safeRequests.filter(r=>r.status==="in_progress").length;
     document.getElementById("completedReviewsCount").textContent=safeRequests.filter(r=>r.status==="completed").length;
     document.getElementById("adminReportsCount").textContent=safeReports.length;
-    renderAdminRequests(safeRequests,safeReports);
+    renderAdminRequests(safeRequests,safeReports,safePayments);
     renderAdminReports(safeReports,safeRequests);
   }else{
-    renderCustomerRequests(safeRequests);
+    renderCustomerRequests(safeRequests,safePayments);
     await renderCustomerReports(safeReports);
     await renderCustomerReportsPreview(safeReports);
   }
@@ -503,9 +528,10 @@ function showCustomerView(view){
     if(el) el.hidden=key!==view;
   });
   document.querySelectorAll("[data-customer-view]").forEach(button=>button.classList.toggle("active",button.dataset.customerView===view));
+  if(view==="request" && !activePaymentRequestId){document.getElementById("reviewRequestForm").hidden=false;document.getElementById("reviewPaymentPanel").hidden=true;}
   if(view!=="overview") document.getElementById("dashboard").scrollIntoView({behavior:"smooth",block:"start"});
 }
-function renderCustomerRequests(requests){
+function renderCustomerRequests(requests,payments=[]){
   const host=document.getElementById("customerRequests");
   if(!requests.length){setDashboardMessage("customerRequests","You haven't submitted a store review request yet.");return;}
   host.innerHTML=requests.map(r=>`
@@ -513,6 +539,8 @@ function renderCustomerRequests(requests){
       <h4>${esc(r.store_name)}</h4>
       <div class="request-meta"><a href="${esc(r.store_url)}" target="_blank" rel="noopener noreferrer">${esc(r.store_url)}</a><br>Submitted ${esc(dateLabel(r.created_at))}</div>
       <span class="status-pill">${esc(prettyStatus(r.status))}</span>
+      ${payments.filter(p=>p.request_id===r.id).slice(0,1).map(p=>`<p class="request-meta">Payment evidence: ${esc(p.status||"submitted")} · Reference: ${esc(p.payment_reference)}</p>`).join("")}
+      ${r.status==="awaiting_payment" && !payments.some(p=>p.request_id===r.id)?`<button class="btn small-btn" type="button" onclick="startPaymentForRequest('${esc(r.id)}')">Make payment / submit proof</button>`:""}
     </div>`).join("");
 }
 async function renderCustomerReports(reports){
@@ -564,7 +592,7 @@ function renderAdminReports(reports,requests){
     </div>`;
   }).join("");
 }
-function renderAdminRequests(requests,reports){
+function renderAdminRequests(requests,reports,payments=[]){
   const host=document.getElementById("adminRequests");
   if(!requests.length){host.innerHTML='<div class="empty-state">No customer requests yet.</div>';return;}
   host.innerHTML=requests.map(r=>{
@@ -574,6 +602,7 @@ function renderAdminRequests(requests,reports){
         <h4>${esc(r.store_name)}</h4>
         <div class="request-meta">Customer ID: ${esc(r.user_id)}<br><a href="${esc(r.store_url)}" target="_blank" rel="noopener noreferrer">${esc(r.store_url)}</a><br>${esc(r.platform||"Platform not specified")} · ${esc(r.store_category||"Category not specified")}<br>Target: ${esc(r.target_market||"Not specified")}<br>Focus: ${esc(r.review_focus||"Full store review")}<br>Submitted: ${esc(dateLabel(r.created_at))}</div>
         ${r.customer_notes?`<p class="request-meta">Customer note: ${esc(r.customer_notes)}</p>`:""}
+        ${payments.filter(p=>p.request_id===r.id).slice(0,1).map(p=>`<p class="request-meta"><strong>Payment submitted:</strong> ${esc(p.payer_name||"Name not supplied")} · Ref: ${esc(p.payment_reference)} · Date: ${esc(dateLabel(p.payment_date))}<br><strong>Verification:</strong> ${esc(p.status||"submitted")} ${p.proof_path?`· <button class="btn small-btn" type="button" onclick="openPaymentProof('${esc(p.proof_path)}')">View evidence</button>`:""}</p>`).join("")}
         <span class="status-pill">${esc(prettyStatus(r.status))}</span>
         ${customerReports.length?`<p class="request-meta">${customerReports.length} report file(s) uploaded.</p>`:""}
       </div>
@@ -581,7 +610,7 @@ function renderAdminRequests(requests,reports){
         <label class="field"><span>Update request status</span>
           <select id="status-${esc(r.id)}">
             <option value="awaiting_payment" ${r.status==="awaiting_payment"?"selected":""}>Awaiting payment</option>
-            <option value="paid" ${r.status==="paid"?"selected":""}>Paid</option>
+            <option value="paid" ${r.status==="paid"?"selected":""}>Payment confirmed</option>
             <option value="in_progress" ${r.status==="in_progress"?"selected":""}>In progress</option>
             <option value="completed" ${r.status==="completed"?"selected":""}>Completed</option>
           </select>
@@ -612,10 +641,14 @@ async function submitReviewRequest(event){
     status:"awaiting_payment"
   };
   try{
-    const {error}=await supabaseClient.from("store_review_requests").insert(payload);
+    const {data:created,error}=await supabaseClient.from("store_review_requests").insert(payload).select("id").single();
     if(error) throw error;
+    activePaymentRequestId=created.id;
     document.getElementById("reviewRequestForm").reset();
-    feedback.textContent="Your request has been submitted. Its status is Awaiting payment. HustleCore will verify your Raenest payment manually.";
+    document.getElementById("reviewPaymentPanel").hidden=false;
+    document.getElementById("paymentDate").value=new Date().toISOString().slice(0,10);
+    feedback.textContent="Your request has been submitted. Complete the payment step below.";
+    document.getElementById("reviewPaymentPanel").scrollIntoView({behavior:"smooth",block:"start"});
     await refreshDashboardData();
   }catch(error){
     feedback.textContent=error.message || "We couldn't submit your request. Please try again.";
@@ -623,12 +656,69 @@ async function submitReviewRequest(event){
     button.disabled=false;button.textContent="Submit review request";
   }
 }
+function startPaymentForRequest(requestId){
+  activePaymentRequestId=requestId;
+  showCustomerView("request");
+  document.getElementById("reviewRequestForm").hidden=true;
+  document.getElementById("reviewPaymentPanel").hidden=false;
+  document.getElementById("paymentDate").value=new Date().toISOString().slice(0,10);
+  document.getElementById("reviewPaymentPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function copyPaymentDetails(){
+  const details="HustleCore Store Review\\nAmount: $19 USD\\nAccount name: Daniel Samson\\nAccount number: 211458172975\\nBank: Lead Bank";
+  navigator.clipboard?.writeText(details).then(()=>{const f=document.getElementById("paymentFeedback");if(f)f.textContent="Payment details copied.";}).catch(()=>{});
+}
+async function submitReviewPayment(event){
+  event.preventDefault();
+  if(!currentSession || !activePaymentRequestId) return;
+  const button=document.getElementById("paymentSubmit");
+  const feedback=document.getElementById("paymentFeedback");
+  const file=document.getElementById("paymentProof").files?.[0];
+  if(!file){feedback.textContent="Please attach your payment evidence.";return;}
+  if(file.size>8*1024*1024){feedback.textContent="Your payment evidence must be 8 MB or smaller.";return;}
+  const allowed=["image/png","image/jpeg","image/webp","application/pdf"];
+  if(!allowed.includes(file.type) && !/\\.(png|jpe?g|webp|pdf)$/i.test(file.name)){feedback.textContent="Upload a JPG, PNG, WEBP or PDF file.";return;}
+  button.disabled=true;button.textContent="Submitting…";feedback.textContent="";
+  try{
+    const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+    const path=`${currentSession.user.id}/${activePaymentRequestId}/${Date.now()}_${safeName}`;
+    const {error:uploadError}=await supabaseClient.storage.from("hustlecore-payment-proofs").upload(path,file,{contentType:file.type||"application/octet-stream",upsert:false});
+    if(uploadError) throw uploadError;
+    const paymentRecord={
+      request_id:activePaymentRequestId,
+      user_id:currentSession.user.id,
+      payer_name:document.getElementById("paymentPayerName").value.trim(),
+      payment_reference:document.getElementById("paymentReference").value.trim(),
+      payment_date:document.getElementById("paymentDate").value,
+      proof_path:path,
+      status:"submitted"
+    };
+    const {error:recordError}=await supabaseClient.from("review_payment_submissions").insert(paymentRecord);
+    if(recordError) throw recordError;
+    feedback.textContent="Payment evidence submitted. Your payment is awaiting manual verification.";
+    document.getElementById("reviewPaymentForm").reset();
+    await refreshDashboardData();
+  }catch(error){
+    feedback.textContent=error.message || "We couldn't submit your payment details. Please try again.";
+  }finally{
+    button.disabled=false;button.textContent="Submit payment for verification";
+  }
+}
+async function openPaymentProof(path){
+  const {data,error}=await supabaseClient.storage.from("hustlecore-payment-proofs").createSignedUrl(path,300);
+  if(error){alert("Payment evidence could not be opened: "+error.message);return;}
+  window.open(data.signedUrl,"_blank","noopener,noreferrer");
+}
 async function updateRequestStatus(requestId){
   const feedback=document.getElementById("admin-feedback-"+requestId);
   const status=document.getElementById("status-"+requestId).value;
   feedback.textContent="Saving…";
   const {error}=await supabaseClient.from("store_review_requests").update({status}).eq("id",requestId);
   if(error){feedback.textContent=error.message;return;}
+  if(status==="paid"){
+    const {error:paymentError}=await supabaseClient.from("review_payment_submissions").update({status:"verified"}).eq("request_id",requestId);
+    if(paymentError){feedback.textContent="Request status updated, but payment verification status could not be updated: "+paymentError.message;await refreshDashboardData();return;}
+  }
   feedback.textContent="Status updated.";
   await refreshDashboardData();
 }
