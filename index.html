@@ -611,14 +611,17 @@ async function loadDashboard(session){
     const accountName=profile.full_name || session.user.user_metadata?.full_name || session.user.user_metadata?.name || session.user.email?.split("@")[0] || "there";
     document.getElementById("dashboardHeading").textContent=isAdmin ? "HustleCore Admin Console" : "Welcome, "+accountName.split(" ")[0]+"!";
     document.getElementById("dashboardWelcome").textContent=isAdmin ? "Administrator access · Manage customer requests, payments and report delivery." : "Your requests, progress and reports — all in one place.";
-    if(!isAdmin) showCustomerView("overview");
     document.getElementById("adminPanel").hidden=!isAdmin;
     // The customer pages and admin workspace are separate role-gated views.
     document.getElementById("customerOverviewPage").hidden=isAdmin;
     document.getElementById("customerRequestPage").hidden=isAdmin;
     document.getElementById("customerReportsPage").hidden=isAdmin;
     document.getElementById("customerProfilePage").hidden=isAdmin;
-    if(!isAdmin) populateCustomerProfile(session,profile);
+    if(!isAdmin){
+      populateCustomerProfile(session,profile);
+      // Every customer login and restored session starts at Overview.
+      showCustomerView("overview");
+    }
     document.querySelector(".nav-actions").style.display="none";
     await refreshDashboardData();
   }catch(error){
