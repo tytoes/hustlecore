@@ -99,6 +99,22 @@ body.customer-mode .public-footer-link{display:none!important}
 .customer-overview-stat{background:#20291f;border:1px solid #354332;border-radius:12px;padding:17px}
 .customer-overview-stat span{display:block;color:var(--muted);font-size:12px}
 .customer-overview-stat strong{display:block;color:#fff;font-size:27px;margin-top:3px}
+.customer-payment-overview{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:22px;margin:20px 0 26px}
+.customer-payment-head,.customer-payment-list-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.customer-payment-head h3{margin:5px 0 0}
+.customer-payment-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+.customer-payment-stat{background:#20291f;border:1px solid #354332;border-radius:12px;padding:17px}
+.customer-payment-stat span,.customer-payment-stat small{display:block;color:var(--muted);font-size:12px}
+.customer-payment-stat strong{display:block;color:#fff;font-size:27px;margin:5px 0}
+.customer-payment-list{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
+.customer-payment-list-head{margin-bottom:12px}
+.customer-payment-list-head h4{margin:0}
+.customer-payment-item{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
+.customer-payment-item:last-child{border-bottom:0}
+.customer-payment-item p{margin:4px 0 0;color:var(--muted);font-size:12px}
+.customer-payment-item .payment-item-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.customer-payment-empty{color:var(--muted);font-size:13px;margin:0}
+@media(max-width:600px){.customer-payment-stats{grid-template-columns:1fr}.customer-payment-item{align-items:flex-start;flex-direction:column}}
 .customer-overview-report{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:22px;margin:18px 0 26px}
 .customer-overview-report-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .customer-overview-report h3{margin:5px 0 8px}
@@ -384,6 +400,15 @@ body.customer-mode #siteHeader .text-nav:hover{
         <div class="customer-overview-stat"><span>Reports received</span><strong id="overviewReportCount">—</strong></div>
         <div class="customer-overview-stat"><span>Reviews in progress</span><strong id="overviewInProgressCount">—</strong></div>
       </div>
+      <section class="customer-payment-overview" aria-label="Payment overview">
+        <div class="customer-payment-head"><div><div class="eyebrow">Your transactions</div><h3>Payment Overview</h3></div><span class="status-pill" id="overviewPaymentAttention">Loading payment status…</span></div>
+        <div class="customer-payment-stats">
+          <div class="customer-payment-stat"><span>Pending Payment</span><strong id="overviewPendingPaymentAmount">—</strong><small id="overviewPendingPaymentCount">Loading outstanding payments…</small></div>
+          <div class="customer-payment-stat"><span>Payment Confirmed</span><strong id="overviewConfirmedPaymentCount">—</strong><small>Verified transactions</small></div>
+        </div>
+        <div class="customer-payment-list"><div class="customer-payment-list-head"><h4>Store Review Payments</h4><span class="muted">Your review requests and payment status</span></div><div id="overviewStoreReviewPayments"><p class="muted">Loading your payment details…</p></div></div>
+        <div class="customer-payment-list"><div class="customer-payment-list-head"><h4>Recent Payment Activity</h4></div><div id="overviewRecentPaymentActivity"><p class="muted">Loading recent activity…</p></div></div>
+      </section>
       <div class="customer-overview-cards">
         <article class="customer-overview-card customer-feature">
           <div class="eyebrow">Learning resource</div>
@@ -725,10 +750,11 @@ async function refreshDashboardData(){
   }else{
     renderCustomerRequests(safeRequests,safePayments);
     await renderCustomerReports(safeReports);
-    await renderCustomerOverviewSummary(safeRequests,safeReports);
+    await renderCustomerOverviewSummary(safeRequests,safeReports,safePayments);
   }
 }
-async function renderCustomerOverviewSummary(requests,reports){
+async function renderCustomerOverviewSummary(requests,reports,payments=[]){
+  renderCustomerPaymentOverview(requests,payments);
   const requestCount=document.getElementById("overviewRequestCount");
   const reportCount=document.getElementById("overviewReportCount");
   const inProgressCount=document.getElementById("overviewInProgressCount");
@@ -748,6 +774,48 @@ async function renderCustomerOverviewSummary(requests,reports){
   const actions=links.error?"<p style=\"margin-top:7px\">The report link is temporarily unavailable. Please try again from My Reports.</p>":`<div class=\"report-actions\" style=\"margin-top:12px\"><a class=\"btn primary small-btn\" href=\"${esc(links.viewUrl)}\" target=\"_blank\" rel=\"noopener noreferrer\">View PDF</a><a class=\"btn small-btn\" href=\"${esc(links.downloadUrl)}\" download>Download PDF</a></div>`;
   host.innerHTML=`<p><strong>${esc(reportName)}</strong> · Delivered ${esc(reportDate)} · PDF report</p><p style=\"margin-top:7px\">You have received ${reports.length} report${reports.length===1?"":"s"} in total. This overview shows your latest delivery; open the PDF for the full review findings.</p>${actions}`;
 }
+
+function renderCustomerPaymentOverview(requests,payments=[]){
+  const amountPerReview=19;
+  const safeRequests=Array.isArray(requests)?requests:[];
+  const safePayments=Array.isArray(payments)?payments:[];
+  const paymentForRequest=id=>safePayments.filter(p=>p.request_id===id).sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0))[0];
+  const verifiedStatuses=["verified","confirmed","paid"];
+  const completedRequestStatuses=["paid","in_progress","delivered","completed"];
+  const isVerified=(request,payment)=>completedRequestStatuses.includes(String(request.status||"").toLowerCase()) || verifiedStatuses.includes(String(payment?.status||"").toLowerCase());
+  const outstanding=safeRequests.filter(r=>{
+    const p=paymentForRequest(r.id), status=String(r.status||"").toLowerCase(), ps=String(p?.status||"").toLowerCase();
+    return status==="awaiting_payment" && !isVerified(r,p) && (!p || ["rejected","failed","unverified"].includes(ps));
+  });
+  const confirmedIds=new Set();
+  safeRequests.forEach(r=>{if(isVerified(r,paymentForRequest(r.id))) confirmedIds.add(r.id);});
+  safePayments.forEach(p=>{if(verifiedStatuses.includes(String(p.status||"").toLowerCase()) && p.request_id) confirmedIds.add(p.request_id);});
+  const awaitingVerification=safeRequests.filter(r=>{const p=paymentForRequest(r.id),ps=String(p?.status||"").toLowerCase();return !!p && !isVerified(r,p) && !["rejected","failed","unverified"].includes(ps);});
+  const amountEl=document.getElementById("overviewPendingPaymentAmount"), countEl=document.getElementById("overviewPendingPaymentCount"), confirmedEl=document.getElementById("overviewConfirmedPaymentCount"), attentionEl=document.getElementById("overviewPaymentAttention");
+  if(amountEl) amountEl.textContent="$"+(outstanding.length*amountPerReview).toFixed(2);
+  if(countEl) countEl.textContent=outstanding.length+" outstanding payment"+(outstanding.length===1?"":"s");
+  if(confirmedEl) confirmedEl.textContent=confirmedIds.size;
+  if(attentionEl) attentionEl.textContent=outstanding.length?outstanding.length+" payment"+(outstanding.length===1?"":"s")+" outstanding":(awaitingVerification.length?"Payment verification in progress":"All payments up to date");
+  const storeHost=document.getElementById("overviewStoreReviewPayments"), activityHost=document.getElementById("overviewRecentPaymentActivity");
+  if(storeHost){
+    storeHost.innerHTML=!safeRequests.length?'<p class="customer-payment-empty">You have no store review payment requests yet.</p>':safeRequests.slice(0,5).map(r=>{
+      const p=paymentForRequest(r.id), verified=isVerified(r,p), status=String(r.status||"").toLowerCase(), ps=String(p?.status||"").toLowerCase();
+      const label=verified?"Payment confirmed":(p?(["rejected","failed","unverified"].includes(ps)?"Payment not verified":"Awaiting verification"):(status==="awaiting_payment"?"Awaiting payment":prettyStatus(status)));
+      const action=(!verified && !p && status==="awaiting_payment")?`<button class="btn small-btn" type="button" onclick="showCustomerView('request');startPaymentForRequest('${esc(r.id)}')">Complete payment</button>`:"";
+      return `<div class="customer-payment-item"><div><strong>${esc(r.store_name||"Store review")}</strong><p>${esc(dateLabel(r.created_at))} · $${amountPerReview.toFixed(2)}</p></div><div class="payment-item-actions"><span class="status-pill">${esc(label)}</span>${action}</div></div>`;
+    }).join("");
+  }
+  if(activityHost){
+    const activity=safePayments.slice().sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0)).slice(0,5);
+    activityHost.innerHTML=!activity.length?'<p class="customer-payment-empty">No payment submissions yet. Payment activity will appear here when you submit payment evidence.</p>':activity.map(p=>{
+      const req=safeRequests.find(r=>r.id===p.request_id), status=String(p.status||"submitted").toLowerCase();
+      const verified=verifiedStatuses.includes(status)||(req&&completedRequestStatuses.includes(String(req.status||"").toLowerCase()));
+      const label=verified?"Confirmed":(["rejected","failed","unverified"].includes(status)?"Not verified":"Awaiting verification");
+      return `<div class="customer-payment-item"><div><strong>${esc(req?.store_name||"Store review payment")}</strong><p>Submitted ${esc(dateLabel(p.created_at))}${p.payment_reference?" · Ref: "+esc(p.payment_reference):""}</p></div><div class="payment-item-actions"><span class="status-pill">${esc(label)}</span></div></div>`;
+    }).join("");
+  }
+}
+
 function showCustomerView(view){
   const views={overview:"customerOverviewPage",request:"customerRequestPage",reports:"customerReportsPage",profile:"customerProfilePage"};
   if(!Object.prototype.hasOwnProperty.call(views,view)) view="overview";
