@@ -275,6 +275,21 @@ body.customer-mode #siteHeader .text-nav:hover{
 /* Customer report PDF actions */
 .report-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px}
 
+
+/* Customer profile page */
+.profile-layout{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.profile-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px}
+.profile-card h3{margin:0 0 7px}
+.profile-card .muted{font-size:13px;line-height:1.6}
+.profile-form{display:grid;gap:14px;margin-top:18px}
+.profile-field{display:grid;gap:7px}
+.profile-field label{font-size:12px;font-weight:700;color:#c9c9c4}
+.profile-field input,.profile-field select{width:100%;padding:12px 13px;border:1px solid #41413d;border-radius:8px;background:#111;color:#fff;font:inherit;min-width:0}
+.profile-field input:disabled{opacity:.65;cursor:not-allowed}
+.profile-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.profile-feedback{min-height:20px;font-size:13px;color:#d6ef9b}
+@media(max-width:760px){.profile-layout{grid-template-columns:1fr}.profile-card{padding:19px}}
+
 </style>
 </head>
 <body>
@@ -288,6 +303,7 @@ body.customer-mode #siteHeader .text-nav:hover{
     <button type="button" class="text-nav active" data-customer-view="overview" onclick="showCustomerView('overview')">Overview</button>
     <button type="button" class="text-nav" data-customer-view="request" onclick="showCustomerView('request')">Request a review</button>
     <button type="button" class="text-nav" data-customer-view="reports" onclick="showCustomerView('reports')">My reports</button>
+    <button type="button" class="text-nav" data-customer-view="profile" onclick="showCustomerView('profile')">My Profile</button>
   </nav>
   <div class="nav-actions"><button class="btn" onclick="openModal('login')">Log in</button><button class="btn primary" onclick="openModal('signup')">Get started</button></div>
   <div class="admin-header-actions"><span class="admin-label">ADMIN</span><button class="btn" type="button" onclick="signOut()">Log out</button></div>
@@ -396,6 +412,37 @@ body.customer-mode #siteHeader .text-nav:hover{
     <div class="customer-view" id="customerReportsPage" hidden>
       <div class="customer-page-head"><div><div class="eyebrow">Your files</div><h3>My reports</h3><p class="muted">Your completed store review reports are private to your account.</p></div><button class="btn" type="button" onclick="showCustomerView('overview')">← Back to overview</button></div>
       <div class="dashbox"><div id="customerReports"><p class="muted">Loading your reports…</p></div></div>
+    </div>
+
+    <div class="customer-view" id="customerProfilePage" hidden>
+      <div class="customer-page-head"><div><div class="eyebrow">Account</div><h3>My Profile</h3><p class="muted">Manage your personal details and account security.</p></div><button class="btn" type="button" onclick="showCustomerView('overview')">← Back to overview</button></div>
+      <div class="profile-layout">
+        <section class="profile-card">
+          <h3>Personal information</h3><p class="muted">Your profile name is shown across your HustleCore account. It does not have to match your email address.</p>
+          <form id="customerProfileForm" class="profile-form" onsubmit="saveCustomerProfile(event)">
+            <div class="profile-field"><label for="profileFullName">Full name</label><input id="profileFullName" name="full_name" type="text" autocomplete="name" maxlength="100" required placeholder="Enter your preferred name"></div>
+            <div class="profile-field"><label for="profileEmail">Email address</label><input id="profileEmail" type="email" disabled><small class="muted">Your sign-in email is managed by account security. Email-change verification can be added separately.</small></div>
+            <div class="profile-field"><label for="profilePhone">Phone number (optional)</label><input id="profilePhone" name="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="Enter your phone number"></div>
+            <div class="profile-field"><label for="profileCountry">Country (optional)</label><input id="profileCountry" name="country" type="text" autocomplete="country-name" maxlength="80" placeholder="Enter your country"></div>
+            <div class="profile-actions"><button class="btn primary" id="saveProfileButton" type="submit">Save changes</button><span class="profile-feedback" id="profileFeedback" role="status" aria-live="polite"></span></div>
+          </form>
+        </section>
+        <section class="profile-card">
+          <h3>Account information</h3><p class="muted">These details identify your HustleCore account and cannot be edited here.</p>
+          <div class="profile-form">
+            <div class="profile-field"><label>Account type</label><input id="profileAccountType" type="text" disabled value="Customer"></div>
+            <div class="profile-field"><label>Member since</label><input id="profileCreatedAt" type="text" disabled value="—"></div>
+            <div class="profile-field"><label>Account ID</label><input id="profileAccountId" type="text" disabled value="—"></div>
+          </div>
+          <div class="divider-line"></div>
+          <h3>Change password</h3><p class="muted">Use a strong password you do not use on other websites.</p>
+          <form id="customerPasswordForm" class="profile-form" onsubmit="changeCustomerPassword(event)">
+            <div class="profile-field"><label for="newProfilePassword">New password</label><input id="newProfilePassword" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"></div>
+            <div class="profile-field"><label for="confirmProfilePassword">Confirm new password</label><input id="confirmProfilePassword" type="password" autocomplete="new-password" minlength="8" required placeholder="Re-enter new password"></div>
+            <div class="profile-actions"><button class="btn" id="changePasswordButton" type="submit">Update password</button><span class="profile-feedback" id="passwordFeedback" role="status" aria-live="polite"></span></div>
+          </form>
+        </section>
+      </div>
     </div>
 
     <div id="adminPanel" class="admin-workspace" hidden>
@@ -536,7 +583,7 @@ async function loadDashboard(session){
   section.scrollIntoView({behavior:"smooth",block:"start"});
   document.getElementById("dashboardWelcome").textContent="Signed in as "+session.user.email;
   try{
-    const {data:profile,error:profileError}=await supabaseClient.from("profiles").select("id,full_name,role").eq("id",session.user.id).maybeSingle();
+    const {data:profile,error:profileError}=await supabaseClient.from("profiles").select("id,full_name,role,phone,country,created_at").eq("id",session.user.id).maybeSingle();
     if(profileError) throw new Error("Your profile could not be loaded: "+profileError.message);
     if(!profile) throw new Error("Your account profile is missing. Run the HustleCore Admin Account Setup SQL query, then refresh this page.");
     currentProfile=profile;
@@ -558,6 +605,7 @@ async function loadDashboard(session){
     document.getElementById("customerOverviewPage").hidden=isAdmin;
     document.getElementById("customerRequestPage").hidden=isAdmin;
     document.getElementById("customerReportsPage").hidden=isAdmin;
+    document.getElementById("customerProfilePage").hidden=isAdmin;
     document.querySelector(".nav-actions").style.display="none";
     await refreshDashboardData();
   }catch(error){
@@ -609,14 +657,67 @@ async function refreshDashboardData(){
     await renderCustomerReportsPreview(safeReports);
   }
 }
+function populateCustomerProfile(){
+  if(!currentSession || !currentProfile || currentProfile.role!=="customer") return;
+  const user=currentSession.user;
+  document.getElementById("profileFullName").value=currentProfile.full_name || user.user_metadata?.full_name || user.user_metadata?.name || "";
+  document.getElementById("profileEmail").value=user.email || "";
+  document.getElementById("profilePhone").value=currentProfile.phone || "";
+  document.getElementById("profileCountry").value=currentProfile.country || "";
+  document.getElementById("profileAccountType").value="Customer";
+  document.getElementById("profileCreatedAt").value=dateLabel(currentProfile.created_at) || "Not available";
+  document.getElementById("profileAccountId").value=user.id;
+  document.getElementById("profileFeedback").textContent="";
+  document.getElementById("passwordFeedback").textContent="";
+}
+async function saveCustomerProfile(event){
+  event.preventDefault();
+  if(!currentSession || !currentProfile || currentProfile.role!=="customer") return;
+  const button=document.getElementById("saveProfileButton");
+  const feedback=document.getElementById("profileFeedback");
+  const full_name=document.getElementById("profileFullName").value.trim();
+  const phone=document.getElementById("profilePhone").value.trim() || null;
+  const country=document.getElementById("profileCountry").value.trim() || null;
+  if(!full_name){feedback.textContent="Please enter your name.";return;}
+  button.disabled=true; feedback.textContent="Saving your profile…";
+  try{
+    const {data,error}=await supabaseClient.from("profiles").update({full_name,phone,country}).eq("id",currentSession.user.id).select("id,full_name,role,phone,country,created_at").single();
+    if(error) throw error;
+    currentProfile=data;
+    const first=full_name.split(/\s+/)[0];
+    document.getElementById("dashboardHeading").textContent="Welcome, "+first+"!";
+    feedback.textContent="Your profile has been updated.";
+  }catch(error){feedback.textContent=error.message || "We couldn't save your profile. Please try again.";}
+  finally{button.disabled=false;}
+}
+async function changeCustomerPassword(event){
+  event.preventDefault();
+  if(!currentSession || !currentProfile || currentProfile.role!=="customer") return;
+  const password=document.getElementById("newProfilePassword").value;
+  const confirmation=document.getElementById("confirmProfilePassword").value;
+  const feedback=document.getElementById("passwordFeedback");
+  const button=document.getElementById("changePasswordButton");
+  if(password.length<8){feedback.textContent="Use at least 8 characters.";return;}
+  if(password!==confirmation){feedback.textContent="The passwords do not match.";return;}
+  button.disabled=true; feedback.textContent="Updating password…";
+  try{
+    const {error}=await supabaseClient.auth.updateUser({password});
+    if(error) throw error;
+    document.getElementById("customerPasswordForm").reset();
+    feedback.textContent="Your password has been updated.";
+  }catch(error){feedback.textContent=error.message || "We couldn't update your password. Please try again.";}
+  finally{button.disabled=false;}
+}
+
 function showCustomerView(view){
-  const views={overview:"customerOverviewPage",request:"customerRequestPage",reports:"customerReportsPage"};
+  const views={overview:"customerOverviewPage",request:"customerRequestPage",reports:"customerReportsPage",profile:"customerProfilePage"};
   Object.entries(views).forEach(([key,id])=>{
     const el=document.getElementById(id);
     if(el) el.hidden=key!==view;
   });
   document.querySelectorAll("[data-customer-view]").forEach(button=>button.classList.toggle("active",button.dataset.customerView===view));
   if(view==="request" && !activePaymentRequestId){document.getElementById("reviewRequestForm").hidden=false;document.getElementById("reviewPaymentPanel").hidden=true;}
+  if(view==="profile") populateCustomerProfile();
   if(view!=="overview") document.getElementById("dashboard").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function renderCustomerRequests(requests,payments=[]){
