@@ -90,6 +90,17 @@ body.customer-mode .public-footer-link{display:none!important}
 
 
 .customer-overview-section{margin:26px 0}
+.referral-card{display:block}
+.referral-link-panel{margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025)}
+.referral-code-row,.referral-link-row{display:flex;align-items:center;gap:10px;margin-top:8px}
+.referral-code-row strong{font-size:20px;letter-spacing:1.2px}
+.referral-link-row input{flex:1;min-width:0;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px;font:inherit}
+.referral-feedback{margin:10px 0 0;color:var(--muted);font-size:13px}
+.referral-terms{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.referral-terms span{font-size:12px;padding:7px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted)}
+.referral-disclaimer{font-size:12px;margin-top:14px}
+@media(max-width:560px){.referral-code-row,.referral-link-row{align-items:stretch;flex-wrap:wrap}.referral-link-row input{flex-basis:100%}.referral-code-row .btn,.referral-link-row .btn{width:100%}}
+
 .customer-overview-section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .customer-overview-section-head h3{margin:4px 0 0;font-size:23px}
 .customer-next-step{background:linear-gradient(135deg,#1d3421,#142319);border:1px solid #405a38;border-radius:16px;padding:24px;margin:12px 0 24px}
@@ -488,10 +499,18 @@ body.customer-mode #siteHeader .text-nav:hover{
 
       <section class="customer-overview-section" aria-label="Rewards and commission">
         <div class="customer-overview-section-head"><div><div class="eyebrow">Grow with the community</div><h3>Rewards & Commission</h3></div></div>
-        <article class="customer-overview-card" style="min-height:0">
+        <article class="customer-overview-card referral-card" style="min-height:0">
           <h3>Earn by sharing HustleCore</h3>
-          <p>Learn about referral opportunities and track eligible commission activity from your account. Commission rates, qualifying purchases and payout conditions will be clearly explained before participation.</p>
-          <button class="btn" type="button" onclick="showCustomerView('profile')">View Account</button>
+          <p>Invite people to explore HustleCore. You can earn a 10% commission on the first eligible purchase made by someone you refer, subject to verification and programme terms.</p>
+          <div class="referral-link-panel">
+            <div class="eyebrow">Your unique referral code</div>
+            <div class="referral-code-row"><strong id="myReferralCode">Loading your referral code…</strong><button class="btn small-btn" id="copyReferralCodeBtn" type="button" onclick="copyReferralCode()" disabled>Copy code</button></div>
+            <div class="eyebrow" style="margin-top:14px">Your referral link</div>
+            <div class="referral-link-row"><input id="myReferralLink" type="text" readonly aria-label="Your referral link" placeholder="Your link will appear here"><button class="btn small-btn" id="copyReferralLinkBtn" type="button" onclick="copyReferralLink()" disabled>Copy link</button></div>
+            <p class="referral-feedback" id="referralFeedback" role="status" aria-live="polite">Preparing your personal referral link…</p>
+          </div>
+          <div class="referral-terms"><span>Guide: 10% of $30 = $3</span><span>Store Review: 10% of $19 = $1.90</span><span>Minimum withdrawal: $10</span><span>Referral window: 30 days</span></div>
+          <p class="muted referral-disclaimer">Commission is credited only after an eligible first purchase is verified. Refunds, cancellations, disputes, self-referrals and fraudulent transactions are excluded. Withdrawals require HustleCore approval and are paid manually through Raenest.</p>
         </article>
       </section>
     </div>
@@ -656,6 +675,43 @@ let currentProfile = null;
 let dashboardBusy = false;
 let activePaymentRequestId = null;
 
+let myReferralData = null;
+async function loadMyReferral(){
+  const codeEl=document.getElementById("myReferralCode");
+  const linkEl=document.getElementById("myReferralLink");
+  const feedback=document.getElementById("referralFeedback");
+  if(!currentSession || !codeEl || !linkEl) return;
+  codeEl.textContent="Generating your code…";
+  feedback.textContent="Connecting securely to your HustleCore referral account…";
+  try{
+    const {data,error}=await supabaseClient.functions.invoke("referral-engine",{body:{action:"get_my_referral"}});
+    if(error) throw error;
+    if(!data || !data.success || !data.referral_code || !data.referral_link) throw new Error(data?.error || "The referral service returned an incomplete response.");
+    myReferralData=data;
+    codeEl.textContent=data.referral_code;
+    linkEl.value=data.referral_link;
+    document.getElementById("copyReferralCodeBtn").disabled=false;
+    document.getElementById("copyReferralLinkBtn").disabled=false;
+    feedback.textContent="Your referral code and link are ready to share.";
+  }catch(error){
+    console.error("Referral loading error:",error);
+    codeEl.textContent="Not available yet";
+    linkEl.value="";
+    feedback.textContent="We couldn't load your referral link. Please refresh and try again. If this continues, contact HustleCore support.";
+  }
+}
+async function copyReferralCode(){
+  if(!myReferralData?.referral_code) return;
+  try{await navigator.clipboard.writeText(myReferralData.referral_code);document.getElementById("referralFeedback").textContent="Referral code copied.";}
+  catch{document.getElementById("referralFeedback").textContent="Please select and copy the referral code manually.";}
+}
+async function copyReferralLink(){
+  if(!myReferralData?.referral_link) return;
+  try{await navigator.clipboard.writeText(myReferralData.referral_link);document.getElementById("referralFeedback").textContent="Referral link copied. You can now share it.";}
+  catch{document.getElementById("referralFeedback").textContent="Please select the link and copy it manually.";}
+}
+
+
 function openModal(mode){
   authMode = mode === "login" ? "login" : "signup";
   document.getElementById("modalTitle").textContent = authMode === "login" ? "Log in to HustleCore" : "Create your account";
@@ -764,6 +820,7 @@ async function loadDashboard(session){
     }
     document.querySelector(".nav-actions").style.display="none";
     await refreshDashboardData();
+    if(!isAdmin) await loadMyReferral();
   }catch(error){
     setDashboardMessage("customerRequests",error.message || "We couldn't load your dashboard.");
     setDashboardMessage("customerReports","Please refresh the page or contact HustleCore if this continues.");
