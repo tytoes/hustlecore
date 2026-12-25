@@ -103,11 +103,17 @@ body.customer-mode .public-footer-link{display:none!important}
 .customer-overview-report-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .customer-overview-report h3{margin:5px 0 8px}
 .customer-overview-report p{color:var(--muted);font-size:13px;margin:0}
-body.customer-mode .footer{grid-template-columns:1fr 1fr;align-items:center}
+/* Customer footer mirrors the public three-column footer, with customer navigation. */
+.customer-footer-middle{display:none}
+.customer-footer-middle button{border:0;background:transparent;color:#c3cbbf;padding:0;text-align:left;font:inherit;font-size:13px;cursor:pointer}
+.customer-footer-middle button:hover{color:var(--yellow)}
+body.customer-mode .footer{display:grid!important;grid-template-columns:1.15fr .85fr 1fr;align-items:start;gap:28px;padding:34px 0 22px;border-top:1px solid var(--line);border-bottom:0}
 body.customer-mode .footer-middle{display:none!important}
-body.customer-mode .footer-copyright{grid-column:1/-1;text-align:center;border-top:1px solid var(--line);padding-top:16px;margin-top:4px;color:#aeb9aa;font-size:12px}
-@media(max-width:760px){.customer-overview-cards{grid-template-columns:1fr}.customer-overview-stats{grid-template-columns:1fr 1fr}body.customer-mode .footer{grid-template-columns:1fr 1fr}}
-@media(max-width:430px){.customer-overview-stats{grid-template-columns:1fr}body.customer-mode .footer{grid-template-columns:1fr}}
+body.customer-mode .customer-footer-middle{display:flex;flex-direction:column;align-items:flex-start;gap:11px}
+body.customer-mode .customer-footer-middle strong{color:#f5f6f1;font-size:13px;letter-spacing:.4px}
+body.customer-mode .footer-copyright{grid-column:1/-1;text-align:center;border:0;padding:0;margin:2px 0 0;color:#aeb9aa;font-size:12px}
+@media(max-width:760px){.customer-overview-cards{grid-template-columns:1fr}.customer-overview-stats{grid-template-columns:1fr 1fr}body.customer-mode .footer{grid-template-columns:1fr 1fr;gap:24px 18px}body.customer-mode .footer-brand-block{grid-column:1}body.customer-mode .customer-footer-middle{grid-column:2}body.customer-mode .footer-socials{grid-column:1/-1}body.customer-mode .footer-copyright{grid-column:1/-1}}
+@media(max-width:430px){.customer-overview-stats{grid-template-columns:1fr}body.customer-mode .footer{grid-template-columns:1fr}body.customer-mode .footer-brand-block,body.customer-mode .customer-footer-middle,body.customer-mode .footer-socials{grid-column:1}body.customer-mode .footer-copyright{grid-column:1}}
 
 .customer-mini-card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:22px}
 .customer-mini-card h3{margin:5px 0 8px}
@@ -528,6 +534,13 @@ body.customer-mode #siteHeader .text-nav:hover{
     <a class="public-footer-link" href="#services">Services</a>
     <a class="public-footer-link" href="#how">How it works</a>
     <a class="public-footer-link" href="#learn">Learning</a>
+  </div>
+  <div class="customer-footer-middle" aria-label="Explore customer pages">
+    <strong>Explore</strong>
+    <button type="button" onclick="showCustomerView('overview')">Overview</button>
+    <button type="button" onclick="showCustomerView('reports')">My Reports</button>
+    <button type="button" onclick="showCustomerView('request')">Request a Review</button>
+    <button type="button" onclick="showCustomerView('profile')">My Profile</button>
   </div>
   <div class="footer-socials">
     <strong>Join the community</strong>
