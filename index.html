@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101010">
 <title>HustleCore — Learn. Build. Grow.</title>
+<!-- Version 14: customer profile page added on top of the untouched Version 13 baseline. -->
 <style>
 :root{--bg:#0c160d;--panel:#142318;--panel2:#1d3020;--yellow:#d7e600;--white:#f7f8f2;--muted:#b0b9ad;--line:#304331;--green:#78ad45}
 *{box-sizing:border-box}[hidden]{display:none!important}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--white);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.5}a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}.wrap{width:min(1120px,calc(100% - 40px));margin:auto}.nav{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:-1px;font-size:23px}.brand img{width:42px;height:42px;object-fit:cover;border-radius:9px}.brand span{color:var(--yellow)}.navlinks{display:flex;gap:27px;color:#c9c9c4;font-size:14px}.nav-actions{display:flex;gap:10px;align-items:center}.btn{border:1px solid var(--line);border-radius:9px;padding:11px 17px;background:transparent;color:var(--white);font-weight:700}.btn.primary{background:var(--yellow);color:#111;border-color:var(--yellow)}.btn:hover{transform:translateY(-1px);filter:brightness(1.08)}.hero{padding:86px 0 70px;display:grid;grid-template-columns:1.15fr .85fr;gap:50px;align-items:center}.eyebrow{color:var(--yellow);font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase}.hero h1{font-size:clamp(44px,6vw,72px);line-height:1.02;letter-spacing:-3px;margin:18px 0}.hero h1 em{font-style:normal;color:var(--yellow)}.hero p{color:#bcbcb6;max-width:570px;font-size:17px}.hero-buttons{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}.hero-card{background:linear-gradient(145deg,#29462a,#142318 60%);border:1px solid #46613a;border-radius:20px;padding:28px;min-height:330px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 25px 70px #0007}.hero-card .big{font-size:58px;font-weight:900;letter-spacing:-4px;color:var(--yellow)}.hero-card .mini{color:var(--muted);font-size:13px}.statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:24px}.stat{border-top:1px solid #494536;padding-top:12px}.stat b{display:block;font-size:20px}.stat span{font-size:12px;color:var(--muted)}section{padding:62px 0}.section-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:25px}.section-head h2{font-size:34px;letter-spacing:-1.2px;margin:7px 0}.section-head p{color:var(--muted);max-width:490px;margin:0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:23px}.card .tag{color:var(--yellow);font-size:11px;letter-spacing:1.3px;font-weight:800;text-transform:uppercase}.card h3{font-size:20px;margin:12px 0 8px}.card p{color:var(--muted);font-size:14px;margin:0 0 18px}.price{font-size:31px;font-weight:900;margin:14px 0}.price small{font-size:13px;color:var(--muted);font-weight:500}.list{padding:0;list-style:none;color:#d1d1cc;font-size:14px}.list li{padding:7px 0;border-bottom:1px solid #292929}.list li:before{content:"✓";color:var(--yellow);font-weight:900;margin-right:9px}.feature{display:grid;grid-template-columns:1fr 1fr;gap:18px}.feature .card{padding:30px}.feature-number{font-size:42px;color:var(--yellow);font-weight:900}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.step{border-left:2px solid var(--yellow);padding:5px 18px}.step b{font-size:16px}.step p{font-size:14px;color:var(--muted)}.cta{background:var(--yellow);color:#111;border-radius:18px;padding:38px;display:flex;justify-content:space-between;align-items:center;gap:20px}.cta h2{font-size:32px;line-height:1.1;margin:0 0 8px}.cta p{margin:0;color:#39320f}.cta .btn{background:#111;color:#fff;border-color:#111}.footer{padding:32px 0;border-top:1px solid var(--line);color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}.modal-backdrop{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.modal-backdrop.show{display:flex}.modal{width:min(460px,100%);background:#1b1b1b;border:1px solid #3b3b37;border-radius:16px;padding:25px;position:relative}.modal h2{margin:0 0 6px}.modal p{color:var(--muted);font-size:14px}.close{position:absolute;right:15px;top:12px;background:none;border:0;color:#aaa;font-size:24px}.field{display:block;margin:14px 0}.field span{display:block;font-size:12px;color:#c8c8c2;margin-bottom:6px}.field input{width:100%;padding:12px;border:1px solid #41413d;border-radius:8px;background:#111;color:white}.notice{font-size:12px!important;color:#d6bd62!important;background:#28331a;padding:10px;border-radius:8px}.dashboard-preview{display:none;padding:65px 0}.dashboard-preview.show{display:block}.dashbox{background:var(--panel);border:1px solid var(--line);padding:25px;border-radius:14px}.dashgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}.dashstat{background:#222;padding:18px;border-radius:10px}.dashstat small{display:block;color:var(--muted)}.dashstat b{font-size:22px}.muted{color:var(--muted)}
@@ -275,6 +276,18 @@ body.customer-mode #siteHeader .text-nav:hover{
 /* Customer report PDF actions */
 .report-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px}
 
+/* Customer profile page: additions isolated from the existing V13 dashboard styles. */
+.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.profile-card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:23px}
+.profile-card h4{font-size:17px;margin:0 0 5px}
+.profile-card>p{color:var(--muted);font-size:13px;margin:0 0 16px}
+.profile-readonly{padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:#101b12;color:#dce4d8;overflow-wrap:anywhere;min-height:44px}
+.profile-meta{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.profile-meta-item small{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
+.profile-meta-item strong{font-size:13px;overflow-wrap:anywhere}
+@media(max-width:760px){.profile-grid{grid-template-columns:1fr}.profile-meta{grid-template-columns:1fr 1fr}}
+@media(max-width:430px){.profile-meta{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -288,6 +301,7 @@ body.customer-mode #siteHeader .text-nav:hover{
     <button type="button" class="text-nav active" data-customer-view="overview" onclick="showCustomerView('overview')">Overview</button>
     <button type="button" class="text-nav" data-customer-view="request" onclick="showCustomerView('request')">Request a review</button>
     <button type="button" class="text-nav" data-customer-view="reports" onclick="showCustomerView('reports')">My reports</button>
+    <button type="button" class="text-nav" data-customer-view="profile" onclick="showCustomerView('profile')">My profile</button>
   </nav>
   <div class="nav-actions"><button class="btn" onclick="openModal('login')">Log in</button><button class="btn primary" onclick="openModal('signup')">Get started</button></div>
   <div class="admin-header-actions"><span class="admin-label">ADMIN</span><button class="btn" type="button" onclick="signOut()">Log out</button></div>
@@ -396,6 +410,51 @@ body.customer-mode #siteHeader .text-nav:hover{
     <div class="customer-view" id="customerReportsPage" hidden>
       <div class="customer-page-head"><div><div class="eyebrow">Your files</div><h3>My reports</h3><p class="muted">Your completed store review reports are private to your account.</p></div><button class="btn" type="button" onclick="showCustomerView('overview')">← Back to overview</button></div>
       <div class="dashbox"><div id="customerReports"><p class="muted">Loading your reports…</p></div></div>
+    </div>
+
+    <div class="customer-view" id="customerProfilePage" hidden>
+      <div class="customer-page-head"><div><div class="eyebrow">Your account</div><h3>My profile</h3><p class="muted">Manage your personal details and account security.</p></div><button class="btn" type="button" onclick="showCustomerView('overview')">← Back to overview</button></div>
+      <div class="profile-grid">
+        <section class="profile-card">
+          <h4>Personal information</h4>
+          <p>Your display name is shown in your HustleCore account. Your email address is managed separately.</p>
+          <form id="customerProfileForm" onsubmit="saveCustomerProfile(event)">
+            <label class="field"><span>Full name / display name *</span><input id="profileFullName" maxlength="100" required autocomplete="name" placeholder="Your full name"></label>
+            <label class="field"><span>Phone number (optional)</span><input id="profilePhone" maxlength="30" type="tel" autocomplete="tel" placeholder="e.g. +234 800 000 0000"></label>
+            <label class="field"><span>Country (optional)</span><input id="profileCountry" maxlength="80" autocomplete="country-name" placeholder="Your country"></label>
+            <button class="btn primary" id="profileSaveButton" type="submit">Save profile</button>
+            <p class="form-feedback" id="profileFeedback" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+        <section class="profile-card">
+          <h4>Account information</h4>
+          <p>These details identify your HustleCore account and cannot be edited here.</p>
+          <div class="profile-meta">
+            <div class="profile-meta-item"><small>Email address</small><strong id="profileCurrentEmail">—</strong></div>
+            <div class="profile-meta-item"><small>Account role</small><strong id="profileRole">Customer</strong></div>
+            <div class="profile-meta-item"><small>Account created</small><strong id="profileCreatedAt">—</strong></div>
+            <div class="profile-meta-item"><small>Account ID</small><strong id="profileAccountId">—</strong></div>
+          </div>
+          <div class="divider-line"></div>
+          <h4>Change email address</h4>
+          <p>Supabase will send a verification message before the new address becomes active.</p>
+          <form id="customerEmailForm" onsubmit="requestEmailChange(event)">
+            <label class="field"><span>New email address</span><input id="profileNewEmail" type="email" required autocomplete="email" placeholder="new-address@example.com"></label>
+            <button class="btn" id="emailChangeButton" type="submit">Request email change</button>
+            <p class="form-feedback" id="emailFeedback" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+        <section class="profile-card">
+          <h4>Account security</h4>
+          <p>Choose a strong password you do not use on other websites.</p>
+          <form id="customerPasswordForm" onsubmit="changeCustomerPassword(event)">
+            <label class="field"><span>New password</span><input id="profileNewPassword" type="password" minlength="8" required autocomplete="new-password" placeholder="At least 8 characters"></label>
+            <label class="field"><span>Confirm new password</span><input id="profileConfirmPassword" type="password" minlength="8" required autocomplete="new-password" placeholder="Enter the new password again"></label>
+            <button class="btn primary" id="passwordChangeButton" type="submit">Update password</button>
+            <p class="form-feedback" id="passwordFeedback" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+      </div>
     </div>
 
     <div id="adminPanel" class="admin-workspace" hidden>
@@ -536,7 +595,7 @@ async function loadDashboard(session){
   section.scrollIntoView({behavior:"smooth",block:"start"});
   document.getElementById("dashboardWelcome").textContent="Signed in as "+session.user.email;
   try{
-    const {data:profile,error:profileError}=await supabaseClient.from("profiles").select("id,full_name,role").eq("id",session.user.id).maybeSingle();
+    const {data:profile,error:profileError}=await supabaseClient.from("profiles").select("id,full_name,role,created_at,phone,country").eq("id",session.user.id).maybeSingle();
     if(profileError) throw new Error("Your profile could not be loaded: "+profileError.message);
     if(!profile) throw new Error("Your account profile is missing. Run the HustleCore Admin Account Setup SQL query, then refresh this page.");
     currentProfile=profile;
@@ -558,6 +617,8 @@ async function loadDashboard(session){
     document.getElementById("customerOverviewPage").hidden=isAdmin;
     document.getElementById("customerRequestPage").hidden=isAdmin;
     document.getElementById("customerReportsPage").hidden=isAdmin;
+    document.getElementById("customerProfilePage").hidden=isAdmin;
+    if(!isAdmin) populateCustomerProfile(session,profile);
     document.querySelector(".nav-actions").style.display="none";
     await refreshDashboardData();
   }catch(error){
@@ -610,7 +671,7 @@ async function refreshDashboardData(){
   }
 }
 function showCustomerView(view){
-  const views={overview:"customerOverviewPage",request:"customerRequestPage",reports:"customerReportsPage"};
+  const views={overview:"customerOverviewPage",request:"customerRequestPage",reports:"customerReportsPage",profile:"customerProfilePage"};
   Object.entries(views).forEach(([key,id])=>{
     const el=document.getElementById(id);
     if(el) el.hidden=key!==view;
@@ -619,6 +680,79 @@ function showCustomerView(view){
   if(view==="request" && !activePaymentRequestId){document.getElementById("reviewRequestForm").hidden=false;document.getElementById("reviewPaymentPanel").hidden=true;}
   if(view!=="overview") document.getElementById("dashboard").scrollIntoView({behavior:"smooth",block:"start"});
 }
+function populateCustomerProfile(session,profile){
+  const user=session.user;
+  document.getElementById("profileFullName").value=profile.full_name || user.user_metadata?.full_name || user.user_metadata?.name || "";
+  document.getElementById("profilePhone").value=profile.phone || user.user_metadata?.phone || "";
+  document.getElementById("profileCountry").value=profile.country || user.user_metadata?.country || "";
+  document.getElementById("profileCurrentEmail").textContent=user.email || "Not available";
+  document.getElementById("profileRole").textContent=profile.role || "customer";
+  document.getElementById("profileCreatedAt").textContent=dateLabel(profile.created_at || user.created_at);
+  document.getElementById("profileAccountId").textContent=user.id || "Not available";
+}
+async function saveCustomerProfile(event){
+  event.preventDefault();
+  if(!currentSession || currentProfile?.role==="admin") return;
+  const button=document.getElementById("profileSaveButton");
+  const feedback=document.getElementById("profileFeedback");
+  const fullName=document.getElementById("profileFullName").value.trim();
+  const phone=document.getElementById("profilePhone").value.trim();
+  const country=document.getElementById("profileCountry").value.trim();
+  if(fullName.length<2){feedback.textContent="Please enter a name with at least two characters.";return;}
+  button.disabled=true;button.textContent="Saving…";feedback.textContent="";
+  try{
+    const {error}=await supabaseClient.rpc("update_my_hustlecore_profile",{
+      p_full_name:fullName,p_phone:phone||null,p_country:country||null
+    });
+    if(error) throw error;
+    const {data:profile,error:profileError}=await supabaseClient.from("profiles").select("id,full_name,role,created_at,phone,country").eq("id",currentSession.user.id).single();
+    if(profileError) throw profileError;
+    currentProfile=profile;
+    populateCustomerProfile(currentSession,profile);
+    const firstName=fullName.split(/\s+/)[0];
+    document.getElementById("dashboardHeading").textContent="Welcome, "+firstName+"!";
+    feedback.textContent="Your profile has been updated.";
+  }catch(error){
+    feedback.textContent=error.message || "Your profile could not be saved. Please try again.";
+  }finally{button.disabled=false;button.textContent="Save profile";}
+}
+async function requestEmailChange(event){
+  event.preventDefault();
+  if(!currentSession) return;
+  const button=document.getElementById("emailChangeButton");
+  const feedback=document.getElementById("emailFeedback");
+  const email=document.getElementById("profileNewEmail").value.trim();
+  if(!email || email.toLowerCase()===String(currentSession.user.email||"").toLowerCase()){
+    feedback.textContent="Enter a different email address.";return;
+  }
+  button.disabled=true;button.textContent="Sending request…";feedback.textContent="";
+  try{
+    const {error}=await supabaseClient.auth.updateUser({email});
+    if(error) throw error;
+    feedback.textContent="Verification requested. Check the relevant inboxes and follow Supabase's confirmation instructions. Your current email remains active until verification is complete.";
+    document.getElementById("profileNewEmail").value="";
+  }catch(error){feedback.textContent=error.message || "The email change could not be requested.";}
+  finally{button.disabled=false;button.textContent="Request email change";}
+}
+async function changeCustomerPassword(event){
+  event.preventDefault();
+  if(!currentSession) return;
+  const password=document.getElementById("profileNewPassword").value;
+  const confirmation=document.getElementById("profileConfirmPassword").value;
+  const feedback=document.getElementById("passwordFeedback");
+  const button=document.getElementById("passwordChangeButton");
+  if(password.length<8){feedback.textContent="Use at least 8 characters for your password.";return;}
+  if(password!==confirmation){feedback.textContent="The passwords do not match.";return;}
+  button.disabled=true;button.textContent="Updating…";feedback.textContent="";
+  try{
+    const {error}=await supabaseClient.auth.updateUser({password});
+    if(error) throw error;
+    document.getElementById("customerPasswordForm").reset();
+    feedback.textContent="Your password has been updated.";
+  }catch(error){feedback.textContent=error.message || "Your password could not be updated.";}
+  finally{button.disabled=false;button.textContent="Update password";}
+}
+
 function renderCustomerRequests(requests,payments=[]){
   const host=document.getElementById("customerRequests");
   if(!requests.length){setDashboardMessage("customerRequests","You haven't submitted a store review request yet.");return;}
