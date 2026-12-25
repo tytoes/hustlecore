@@ -83,11 +83,25 @@ body.customer-mode .public-footer-link{display:none!important}
 .customer-page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin:18px 0 22px}
 .customer-page-head h3{font-size:26px;margin:5px 0}
 .customer-overview-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;margin:20px 0}
-.customer-overview-welcome{padding:30px 0 8px;max-width:720px}
-.customer-overview-welcome h3{font-size:clamp(30px,4vw,42px);letter-spacing:-1.4px;margin:8px 0}
+.customer-overview-welcome{padding:16px 0 4px;max-width:720px}
+.customer-overview-welcome h3{font-size:clamp(30px,4vw,42px);letter-spacing:-1.4px;margin:6px 0}
 .customer-overview-welcome p{color:var(--muted);font-size:15px;max-width:620px;margin:0}
 .customer-overview-grid{grid-template-columns:minmax(0,1fr);max-width:760px;margin:22px 0}
 
+
+.customer-overview-section{margin:26px 0}
+.customer-overview-section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.customer-overview-section-head h3{margin:4px 0 0;font-size:23px}
+.customer-next-step{background:linear-gradient(135deg,#1d3421,#142319);border:1px solid #405a38;border-radius:16px;padding:24px;margin:12px 0 24px}
+.customer-next-step p{color:#c2cec1;max-width:720px}
+.customer-trust-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.customer-trust-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.customer-trust-card h4{margin:8px 0 6px}
+.customer-trust-card p{color:var(--muted);font-size:13px;margin:0}
+.customer-feature-preview{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.customer-coming-soon{opacity:.7;cursor:not-allowed}
+.customer-overview-section .customer-overview-cards{margin:0}
+@media(max-width:700px){.customer-trust-grid{grid-template-columns:1fr}}
 .customer-feature{background:linear-gradient(145deg,#263f27,#17251a);border:1px solid #405a38;border-radius:16px;padding:26px}
 .customer-feature .price{font-size:32px;color:var(--yellow);margin:10px 0}
 .customer-overview-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:22px 0}
@@ -395,44 +409,90 @@ body.customer-mode #siteHeader .text-nav:hover{
         <h3>Welcome to HustleCore.</h3>
         <p>Learn. Build. Grow. Use your customer space to keep moving forward with your e-commerce journey.</p>
       </div>
-      <div class="customer-overview-stats" aria-label="Your HustleCore activity summary">
-        <div class="customer-overview-stat"><span>Store review requests</span><strong id="overviewRequestCount">—</strong></div>
-        <div class="customer-overview-stat"><span>Reports received</span><strong id="overviewReportCount">—</strong></div>
-        <div class="customer-overview-stat"><span>Reviews in progress</span><strong id="overviewInProgressCount">—</strong></div>
-      </div>
-      <section class="customer-payment-overview" aria-label="Payment overview">
-        <div class="customer-payment-head"><div><div class="eyebrow">Your transactions</div><h3>Payment Overview</h3></div><span class="status-pill" id="overviewPaymentAttention">Loading payment status…</span></div>
-        <div class="customer-payment-stats">
-          <div class="customer-payment-stat"><span>Pending Payment</span><strong id="overviewPendingPaymentAmount">—</strong><small id="overviewPendingPaymentCount">Loading outstanding payments…</small></div>
-          <div class="customer-payment-stat"><span>Payment Confirmed</span><strong id="overviewConfirmedPaymentCount">—</strong><small>Verified transactions</small></div>
-        </div>
-        <div class="customer-payment-list"><div class="customer-payment-list-head"><h4>Store Review Payments</h4><span class="muted">Your review requests and payment status</span></div><div id="overviewStoreReviewPayments"><p class="muted">Loading your payment details…</p></div></div>
-        <div class="customer-payment-list"><div class="customer-payment-list-head"><h4>Recent Payment Activity</h4></div><div id="overviewRecentPaymentActivity"><p class="muted">Loading recent activity…</p></div></div>
+
+      <section class="customer-next-step" aria-label="Your next step">
+        <div class="eyebrow">A recommended next step</div>
+        <h3 id="overviewNextStepTitle">Ready to move your store forward?</h3>
+        <p id="overviewNextStepDescription">Request a professional store review to identify opportunities to improve your store's presentation and customer experience.</p>
+        <div id="overviewNextStepAction"><button class="btn primary" type="button" onclick="showCustomerView('request')">Request a Store Review</button></div>
       </section>
-      <div class="customer-overview-cards">
-        <article class="customer-overview-card customer-feature">
-          <div class="eyebrow">Learning resource</div>
-          <h3>90-Day Dropshipping Guide</h3>
-          <p>Build your e-commerce knowledge with a structured learning resource you can work through at your own pace.</p>
-          <div class="price">$30 <small>one-time purchase</small></div>
-          <a class="btn primary" href="https://thehustlecore.gumroad.com/l/pvvxso/Hustlecore25" target="_blank" rel="noopener noreferrer">Get the 90-Day Guide ↗</a>
+
+      <section class="customer-overview-section" aria-label="Your HustleCore activity">
+        <div class="customer-overview-section-head"><div><div class="eyebrow">Your account at a glance</div><h3>Your HustleCore Activity</h3></div></div>
+        <div class="customer-overview-stats" aria-label="Your HustleCore activity summary">
+          <div class="customer-overview-stat"><span>Store review requests</span><strong id="overviewRequestCount">—</strong></div>
+          <div class="customer-overview-stat"><span>Reports received</span><strong id="overviewReportCount">—</strong></div>
+          <div class="customer-overview-stat"><span>Reviews in progress</span><strong id="overviewInProgressCount">—</strong></div>
+        </div>
+        <section class="customer-overview-report" aria-label="Latest report summary">
+          <div class="customer-overview-report-head"><div><div class="eyebrow">Your latest delivery</div><h3>Latest Report</h3></div><button class="btn" type="button" onclick="showCustomerView('reports')">Go to My Reports</button></div>
+          <div id="overviewLatestReport"><p>You haven't received a report yet. When HustleCore delivers your store review, a summary will appear here.</p></div>
+        </section>
+      </section>
+
+      <section class="customer-overview-section" aria-label="Payment overview">
+        <div class="customer-overview-section-head"><div><div class="eyebrow">Your transactions</div><h3>Payment Overview</h3></div><span class="status-pill" id="overviewPaymentAttention">Loading payment status…</span></div>
+        <div class="customer-payment-overview">
+          <div class="customer-payment-stats">
+            <div class="customer-payment-stat"><span>Pending Payment</span><strong id="overviewPendingPaymentAmount">—</strong><small id="overviewPendingPaymentCount">Loading outstanding payments…</small></div>
+            <div class="customer-payment-stat"><span>Payment Confirmed</span><strong id="overviewConfirmedPaymentCount">—</strong><small>Verified transactions</small></div>
+          </div>
+          <div class="customer-payment-list"><div class="customer-payment-list-head"><h4>Store Review Payments</h4><span class="muted">Your review requests and payment status</span></div><div id="overviewStoreReviewPayments"><p class="muted">Loading your payment details…</p></div></div>
+          <div class="customer-payment-list"><div class="customer-payment-list-head"><h4>Recent Payment Activity</h4></div><div id="overviewRecentPaymentActivity"><p class="muted">Loading recent activity…</p></div></div>
+        </div>
+      </section>
+
+      <section class="customer-overview-section" aria-label="Featured product">
+        <div class="customer-overview-section-head"><div><div class="eyebrow">Learn at your pace</div><h3>Featured Product</h3></div></div>
+        <div class="customer-overview-cards" style="grid-template-columns:minmax(0,1fr)">
+          <article class="customer-overview-card customer-feature">
+            <div class="eyebrow">Digital learning resource</div>
+            <h3>90-Day Dropshipping Guide</h3>
+            <p>A structured learning resource to help you understand dropshipping, plan your next steps and build your e-commerce knowledge.</p>
+            <div class="price">$30 <small>one-time purchase</small></div>
+            <div class="customer-feature-preview">
+              <button class="btn customer-coming-soon" type="button" disabled aria-disabled="true">Preview link coming soon</button>
+              <a class="btn primary" href="https://thehustlecore.gumroad.com/l/pvvxso/Hustlecore25" target="_blank" rel="noopener noreferrer">Buy the 90-Day Guide ↗</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="customer-overview-section" aria-label="Store support">
+        <div class="customer-overview-section-head"><div><div class="eyebrow">Get expert feedback</div><h3>Store Support</h3></div></div>
+        <div class="customer-overview-cards" style="grid-template-columns:minmax(0,1fr)">
+          <article class="customer-overview-card">
+            <h3>Request a Store Review</h3>
+            <p>Get a structured assessment of your store's presentation, shopping experience and opportunities for improvement, with practical feedback you can act on.</p>
+            <button class="btn primary" type="button" onclick="showCustomerView('request')">Request a Review</button>
+          </article>
+        </div>
+      </section>
+
+      <section class="customer-overview-section" aria-label="Why HustleCore">
+        <div class="customer-overview-section-head"><div><div class="eyebrow">Why work with us</div><h3>Why HustleCore?</h3></div></div>
+        <div class="customer-trust-grid">
+          <article class="customer-trust-card"><div class="eyebrow">01 · Practical learning</div><h4>Learn with direction</h4><p>Structured learning resources designed to help you understand the steps involved in building an e-commerce business.</p></article>
+          <article class="customer-trust-card"><div class="eyebrow">02 · Store assessment</div><h4>See improvement opportunities</h4><p>Get a considered review of your store's presentation and customer experience, with clear recommendations.</p></article>
+          <article class="customer-trust-card"><div class="eyebrow">03 · Ongoing progress</div><h4>Keep your work organised</h4><p>Track requests, payment status and delivered reports from one customer space.</p></article>
+        </div>
+        <div class="customer-overview-report" style="margin-top:14px">
+          <div class="customer-overview-report-head"><div><div class="eyebrow">See what a review includes</div><h3>Sample Store Review</h3></div><span class="status-pill">Preview coming soon</span></div>
+          <p>A sample report will be added here so you can understand the format and level of detail before requesting your own review.</p>
+        </div>
+        <div class="customer-overview-report" style="margin-top:14px">
+          <div class="customer-overview-report-head"><div><div class="eyebrow">Customer experiences</div><h3>What Customers Say</h3></div><span class="status-pill">Testimonials coming soon</span></div>
+          <p>Verified customer feedback will appear here when available and shared with permission.</p>
+        </div>
+      </section>
+
+      <section class="customer-overview-section" aria-label="Rewards and commission">
+        <div class="customer-overview-section-head"><div><div class="eyebrow">Grow with the community</div><h3>Rewards & Commission</h3></div></div>
+        <article class="customer-overview-card" style="min-height:0">
+          <h3>Earn by sharing HustleCore</h3>
+          <p>Learn about referral opportunities and track eligible commission activity from your account. Commission rates, qualifying purchases and payout conditions will be clearly explained before participation.</p>
+          <button class="btn" type="button" onclick="showCustomerView('profile')">View Account</button>
         </article>
-        <article class="customer-overview-card">
-          <div class="eyebrow">Store support</div>
-          <h3>Request a Review</h3>
-          <p>Get a structured review of your store, with practical feedback on its presentation, shopping experience and areas to improve.</p>
-          <button class="btn primary" type="button" onclick="showCustomerView('request')">Request a review</button>
-        </article>
-        <article class="customer-overview-card">
-          <div class="eyebrow">Rewards</div>
-          <h3>Commission</h3>
-          <p>Keep track of commission activity and eligible earnings associated with your HustleCore participation. Your commission details will appear here when available.</p>
-          <span class="status-pill">Commission overview</span>
-        </article>
-      </div>
-      <section class="customer-overview-report" aria-label="Latest report summary">
-        <div class="customer-overview-report-head"><div><div class="eyebrow">Your activity</div><h3>Latest report</h3></div><button class="btn" type="button" onclick="showCustomerView('reports')">Go to My Reports</button></div>
-        <div id="overviewLatestReport"><p>You haven't received a report yet. When HustleCore delivers your store review, a summary will appear here.</p></div>
       </section>
     </div>
 
@@ -761,6 +821,40 @@ async function renderCustomerOverviewSummary(requests,reports,payments=[]){
   if(requestCount) requestCount.textContent=requests.length;
   if(reportCount) reportCount.textContent=reports.length;
   if(inProgressCount) inProgressCount.textContent=requests.filter(r=>["paid","in_progress"].includes(String(r.status||"").toLowerCase())).length;
+  const nextTitle=document.getElementById("overviewNextStepTitle");
+  const nextDescription=document.getElementById("overviewNextStepDescription");
+  const nextAction=document.getElementById("overviewNextStepAction");
+  if(nextTitle && nextDescription && nextAction){
+    const latestRequest=requests[0];
+    const latestStatus=String(latestRequest?.status||"").toLowerCase();
+    const latestPayment=latestRequest?payments.filter(p=>p.request_id===latestRequest.id).sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0))[0]:null;
+    const paymentState=String(latestPayment?.status||"").toLowerCase();
+    if(!latestRequest){
+      nextTitle.textContent="Ready to improve your store?";
+      nextDescription.textContent="Start with a professional store review to identify opportunities to improve your store's presentation and customer experience.";
+      nextAction.innerHTML='<button class="btn primary" type="button" onclick="showCustomerView(\'request\')">Request a Store Review</button>';
+    }else if(latestStatus==="awaiting_payment" && (!latestPayment || ["rejected","failed","unverified"].includes(paymentState))){
+      nextTitle.textContent="Your store review request is waiting for payment.";
+      nextDescription.textContent="Complete the payment step for your latest request so HustleCore can move it forward.";
+      nextAction.innerHTML='<button class="btn primary" type="button" onclick="showCustomerView(\'request\')">Continue to Payment</button>';
+    }else if(latestPayment && !["verified","confirmed","paid"].includes(paymentState) && !["paid","in_progress","delivered","completed"].includes(latestStatus)){
+      nextTitle.textContent="Your payment is being reviewed.";
+      nextDescription.textContent="We've received your payment submission. You can check its status in Payment Overview while verification is completed.";
+      nextAction.innerHTML='<button class="btn" type="button" onclick="document.querySelector(\'.customer-payment-overview\')?.scrollIntoView({behavior:\'smooth\'})">View Payment Status</button>';
+    }else if(["paid","in_progress"].includes(latestStatus)){
+      nextTitle.textContent="Your store review is in progress.";
+      nextDescription.textContent="Your request is moving through the review process. Check your dashboard for updates and return when your report is ready.";
+      nextAction.innerHTML='<button class="btn" type="button" onclick="showCustomerView(\'request\')">View Request</button>';
+    }else if(reports.length){
+      nextTitle.textContent="Your latest report is ready.";
+      nextDescription.textContent="Review your findings and recommendations, then decide which improvements to work on next.";
+      nextAction.innerHTML='<button class="btn primary" type="button" onclick="showCustomerView(\'reports\')">View My Reports</button>';
+    }else{
+      nextTitle.textContent="Your request has been received.";
+      nextDescription.textContent="Keep an eye on your account for updates from HustleCore.";
+      nextAction.innerHTML='<button class="btn" type="button" onclick="showCustomerView(\'request\')">View Request</button>';
+    }
+  }
   const host=document.getElementById("overviewLatestReport");
   if(!host) return;
   if(!reports.length){
