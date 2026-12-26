@@ -89,7 +89,7 @@ body.customer-mode .public-footer-link{display:none!important}
 .customer-overview-grid{grid-template-columns:minmax(0,1fr);max-width:760px;margin:22px 0}
 
 
-.customer-overview-section{margin:26px 0}
+.customer-overview-section{margin:14px 0}
 .referral-card{display:block}
 .referral-link-panel{margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025)}
 .referral-code-row,.referral-link-row{display:flex;align-items:center;gap:10px;margin-top:8px}
@@ -361,6 +361,31 @@ body.customer-mode #siteHeader .text-nav:hover{
 @media(max-width:760px){.profile-grid{grid-template-columns:1fr}.profile-meta{grid-template-columns:1fr 1fr}}
 @media(max-width:430px){.profile-meta{grid-template-columns:1fr}}
 
+
+/* Rewards & Commission page */
+.rewards-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.rewards-stat{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px}
+.rewards-stat small{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}
+.rewards-stat strong{font-size:25px;letter-spacing:-.5px}
+.rewards-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;margin-top:16px}
+.rewards-panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:20px;min-width:0}
+.rewards-panel h4{margin:0 0 8px;font-size:17px}
+.rewards-panel p{color:var(--muted);font-size:13px}
+.rewards-link{display:flex;gap:9px;margin-top:13px}
+.rewards-link input{flex:1;min-width:0;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px;font:inherit}
+.rewards-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.rewards-form-grid .field.full{grid-column:1/-1}
+.rewards-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+.rewards-table th,.rewards-table td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.rewards-table th{color:var(--muted);font-weight:650;font-size:11px}
+.rewards-empty{padding:18px 0;color:var(--muted);font-size:13px}
+.rewards-status{display:inline-flex;padding:5px 9px;border-radius:99px;border:1px solid var(--line);font-size:11px;color:var(--muted)}
+.rewards-status.approved,.rewards-status.paid{color:#79d49b;border-color:#397b50}
+.rewards-status.pending,.rewards-status.submitted{color:#e5bd67;border-color:#806b36}
+.rewards-note{padding:12px;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:12px;margin-top:12px}
+@media(max-width:760px){.rewards-stats{grid-template-columns:1fr 1fr}.rewards-grid{grid-template-columns:1fr}}
+@media(max-width:480px){.rewards-form-grid{grid-template-columns:1fr}.rewards-form-grid .field.full{grid-column:auto}.rewards-link{flex-wrap:wrap}.rewards-link input{flex-basis:100%}.rewards-link button{width:100%}.rewards-stat strong{font-size:22px}}
+
 </style>
 </head>
 <body>
@@ -375,6 +400,7 @@ body.customer-mode #siteHeader .text-nav:hover{
     <button type="button" class="text-nav" data-customer-view="request" onclick="showCustomerView('request')">Request a review</button>
     <button type="button" class="text-nav" data-customer-view="reports" onclick="showCustomerView('reports')">My reports</button>
     <button type="button" class="text-nav" data-customer-view="profile" onclick="showCustomerView('profile')">My profile</button>
+    <button type="button" class="text-nav" data-customer-view="rewards" onclick="showCustomerView('rewards')">Rewards & Commission</button>
   </nav>
   <div class="nav-actions"><button class="btn" onclick="openModal('login')">Log in</button><button class="btn primary" onclick="openModal('signup')">Get started</button></div>
   <div class="admin-header-actions"><span class="admin-label">ADMIN</span><button class="btn" type="button" onclick="signOut()">Log out</button></div>
@@ -503,11 +529,11 @@ body.customer-mode #siteHeader .text-nav:hover{
           <h3>Earn by sharing HustleCore</h3>
           <p>Invite people to explore HustleCore. You can earn a 10% commission on the first eligible purchase made by someone you refer, subject to verification and programme terms.</p>
           <div class="referral-link-panel">
-            <div class="eyebrow">Your unique referral code</div>
-            <div class="referral-code-row"><strong id="myReferralCode">Loading your referral code…</strong><button class="btn small-btn" id="copyReferralCodeBtn" type="button" onclick="copyReferralCode()" disabled>Copy code</button></div>
-            <div class="eyebrow" style="margin-top:14px">Your referral link</div>
+            <div class="eyebrow">Your referral link</div>
             <div class="referral-link-row"><input id="myReferralLink" type="text" readonly aria-label="Your referral link" placeholder="Your link will appear here"><button class="btn small-btn" id="copyReferralLinkBtn" type="button" onclick="copyReferralLink()" disabled>Copy link</button></div>
             <p class="referral-feedback" id="referralFeedback" role="status" aria-live="polite">Preparing your personal referral link…</p>
+            <div class="customer-overview-stats" style="margin-top:14px"><div class="customer-overview-stat"><span>Total referrals</span><strong id="overviewReferralCount">—</strong></div><div class="customer-overview-stat"><span>Paid referrals</span><strong id="overviewPaidReferralCount">—</strong></div></div>
+            <button class="btn" type="button" style="margin-top:12px" onclick="showCustomerView('rewards')">View Rewards & Commission</button>
           </div>
           <div class="referral-terms"><span>Guide: 10% of $30 = $3</span><span>Store Review: 10% of $19 = $1.90</span><span>Minimum withdrawal: $10</span><span>Referral window: 30 days</span></div>
           <p class="muted referral-disclaimer">Commission is credited only after an eligible first purchase is verified. Refunds, cancellations, disputes, self-referrals and fraudulent transactions are excluded. Withdrawals require HustleCore approval and are paid manually through Raenest.</p>
@@ -609,6 +635,59 @@ body.customer-mode #siteHeader .text-nav:hover{
       </div>
     </div>
 
+    <div class="customer-view" id="customerRewardsPage" hidden>
+      <div class="customer-page-head"><div><div class="eyebrow">Referral programme</div><h3>Rewards & Commission</h3><p class="muted">Track referrals, commissions and Raenest payouts from one place.</p></div><button class="btn" type="button" onclick="showCustomerView('overview')">← Back to overview</button></div>
+      <div class="rewards-stats">
+        <div class="rewards-stat"><small>Total referrals</small><strong id="rewardsTotalReferrals">—</strong></div>
+        <div class="rewards-stat"><small>Paid referrals</small><strong id="rewardsPaidReferrals">—</strong></div>
+        <div class="rewards-stat"><small>Total commissions</small><strong id="rewardsTotalCommission">—</strong></div>
+        <div class="rewards-stat"><small>Available balance</small><strong id="rewardsAvailableBalance">—</strong></div>
+      </div>
+      <div class="rewards-grid">
+        <section class="rewards-panel">
+          <h4>Your referral link</h4><p>Share your personal link. Eligible first purchases are credited after payment verification.</p>
+          <div class="rewards-link"><input id="rewardsReferralLink" readonly placeholder="Your referral link will appear here" aria-label="Your referral link"><button class="btn" type="button" onclick="copyRewardsReferralLink()">Copy link</button></div>
+          <p id="rewardsReferralFeedback" role="status">Loading your referral link…</p>
+          <div class="rewards-note">Commission: 10% of the first eligible purchase. Guide: $3 · Store Review: $1.90. Minimum withdrawal: $10 USD. Referral window: 30 days.</div>
+        </section>
+        <section class="rewards-panel">
+          <h4>Raenest payout account</h4><p>Raenest is the only supported payout provider. Do not enter your Raenest password, PIN or one-time verification code.</p>
+          <div id="raenestAccountStatus" class="rewards-note">No payout account has been verified yet. Add your Raenest receiving details for review.</div>
+          <form id="raenestAccountForm" onsubmit="saveRaenestAccount(event)">
+            <div class="rewards-form-grid">
+              <label class="field full"><span>Raenest registered email *</span><input id="raenestEmail" type="email" maxlength="160" required autocomplete="email" placeholder="Email linked to your Raenest account"></label>
+              <label class="field"><span>Account holder name *</span><input id="raenestHolder" maxlength="120" required placeholder="Name on receiving account"></label>
+              <label class="field"><span>Account currency *</span><select id="raenestCurrency" required><option value="USD">USD</option><option value="NGN">NGN</option><option value="GBP">GBP</option><option value="EUR">EUR</option></select></label>
+              <label class="field full"><span>Receiving account number / identifier *</span><input id="raenestAccountNumber" maxlength="100" required autocomplete="off" placeholder="Raenest receiving account details"></label>
+              <label class="field"><span>Bank / receiving institution *</span><input id="raenestBankName" maxlength="120" required placeholder="Bank or institution name"></label>
+              <label class="field"><span>Country *</span><input id="raenestCountry" maxlength="80" required placeholder="Country of receiving account"></label>
+              <label class="field full"><span>Routing / sort code (if applicable)</span><input id="raenestRouting" maxlength="100" placeholder="Optional, if shown in Raenest"></label>
+            </div>
+            <button class="btn primary" id="raenestSaveButton" type="submit">Submit account for verification</button>
+            <p class="form-feedback" id="raenestAccountFeedback" role="status" aria-live="polite"></p>
+          </form>
+          <div class="rewards-note">Your payout details are private. They are used only to verify and process HustleCore commission withdrawals. Updating details resets verification.</div>
+        </section>
+      </div>
+      <div class="rewards-grid">
+        <section class="rewards-panel">
+          <h4>Request a withdrawal</h4><p>Withdrawals are manually reviewed and paid through your verified Raenest account.</p>
+          <form id="rewardsWithdrawalForm" onsubmit="requestRewardsWithdrawal(event)">
+            <label class="field"><span>Withdrawal amount (USD) *</span><input id="rewardsWithdrawalAmount" type="number" min="10" step="0.01" required placeholder="Minimum $10.00"></label>
+            <button class="btn primary" id="rewardsWithdrawalButton" type="submit" disabled>Request withdrawal</button>
+            <p class="form-feedback" id="rewardsWithdrawalFeedback" role="status" aria-live="polite"></p>
+          </form>
+          <div class="rewards-note">You can request a withdrawal when your available balance is at least $10 and your Raenest account has been approved.</div>
+        </section>
+        <section class="rewards-panel">
+          <h4>Programme rules</h4>
+          <ul class="list"><li>All registered users may participate; no purchase is required.</li><li>Only the first eligible purchase by a referred customer can earn commission.</li><li>Refunded, cancelled, disputed or fraudulent payments are excluded.</li><li>Commissions and withdrawals are subject to HustleCore review.</li><li>Raenest is the only approved payout provider.</li></ul>
+        </section>
+      </div>
+      <section class="rewards-panel" style="margin-top:16px"><h4>Commission history</h4><div id="rewardsCommissionHistory" class="rewards-empty">Loading commission history…</div></section>
+      <section class="rewards-panel" style="margin-top:16px"><h4>Withdrawal history</h4><div id="rewardsWithdrawalHistory" class="rewards-empty">Loading withdrawal history…</div></section>
+    </div>
+
     <div id="adminPanel" class="admin-workspace" hidden>
       <section class="dashbox admin-panel" id="adminRequestsSection">
         <div class="eyebrow">Operations</div><h3>Customer review requests</h3>
@@ -680,30 +759,31 @@ async function loadMyReferral(){
   const codeEl=document.getElementById("myReferralCode");
   const linkEl=document.getElementById("myReferralLink");
   const feedback=document.getElementById("referralFeedback");
-  if(!currentSession || !codeEl || !linkEl) return;
-  codeEl.textContent="Generating your code…";
+  if(!currentSession || !linkEl) return;
+  if(codeEl) codeEl.textContent="Generating your code…";
   feedback.textContent="Connecting securely to your HustleCore referral account…";
   try{
     const {data,error}=await supabaseClient.functions.invoke("referral-engine",{body:{action:"get_my_referral"}});
     if(error) throw error;
     if(!data || !data.success || !data.referral_code || !data.referral_link) throw new Error(data?.error || "The referral service returned an incomplete response.");
     myReferralData=data;
-    codeEl.textContent=data.referral_code;
+    if(codeEl) codeEl.textContent=data.referral_code;
     linkEl.value=data.referral_link;
-    document.getElementById("copyReferralCodeBtn").disabled=false;
-    document.getElementById("copyReferralLinkBtn").disabled=false;
+    const copyCode=document.getElementById("copyReferralCodeBtn"); if(copyCode) copyCode.disabled=false;
+    const copyLink=document.getElementById("copyReferralLinkBtn"); if(copyLink) copyLink.disabled=false;
+    const rewardsLink=document.getElementById("rewardsReferralLink"); if(rewardsLink) rewardsLink.value=data.referral_link;
     feedback.textContent="Your referral code and link are ready to share.";
   }catch(error){
     console.error("Referral loading error:",error);
-    codeEl.textContent="Not available yet";
+    if(codeEl) codeEl.textContent="Not available yet";
     linkEl.value="";
     feedback.textContent="We couldn't load your referral link. Please refresh and try again. If this continues, contact HustleCore support.";
   }
 }
 async function copyReferralCode(){
   if(!myReferralData?.referral_code) return;
-  try{await navigator.clipboard.writeText(myReferralData.referral_code);document.getElementById("referralFeedback").textContent="Referral code copied.";}
-  catch{document.getElementById("referralFeedback").textContent="Please select and copy the referral code manually.";}
+  try{await navigator.clipboard.writeText(myReferralData.referral_code);const f=document.getElementById("referralFeedback");if(f)f.textContent="Referral code copied.";}
+  catch{const f=document.getElementById("referralFeedback");if(f)f.textContent="Please select and copy the referral code manually.";}
 }
 async function copyReferralLink(){
   if(!myReferralData?.referral_link) return;
@@ -711,6 +791,68 @@ async function copyReferralLink(){
   catch{document.getElementById("referralFeedback").textContent="Please select the link and copy it manually.";}
 }
 
+
+
+let rewardsDashboardData=null;
+function usd(value){const n=Number(value||0);return "$"+n.toFixed(2);}
+function statusClass(value){return String(value||"pending").toLowerCase().replace(/[^a-z]/g,"");}
+async function loadRewardsDashboard(){
+  if(!currentSession) return;
+  const feedback=document.getElementById("rewardsReferralFeedback");
+  try{
+    const {data,error}=await supabaseClient.functions.invoke("referral-engine",{body:{action:"get_rewards_dashboard"}});
+    if(error) throw error;
+    if(!data?.success) throw new Error(data?.error||"Rewards data is not available yet.");
+    rewardsDashboardData=data;
+    const stats=data.stats||{};
+    const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+    set("rewardsTotalReferrals",stats.total_referrals??0);set("rewardsPaidReferrals",stats.paid_referrals??0);
+    set("rewardsTotalCommission",usd(stats.total_commissions_usd));set("rewardsAvailableBalance",usd(stats.available_usd));
+    set("overviewReferralCount",stats.total_referrals??0);set("overviewPaidReferralCount",stats.paid_referrals??0);
+    const link=data.referral_link||myReferralData?.referral_link||"";document.getElementById("rewardsReferralLink").value=link;
+    const account=data.payout_account||null;
+    const status=document.getElementById("raenestAccountStatus");
+    if(account){
+      document.getElementById("raenestEmail").value=account.raenest_email||"";document.getElementById("raenestHolder").value=account.account_holder_name||"";
+      document.getElementById("raenestCurrency").value=account.currency||"USD";document.getElementById("raenestAccountNumber").value=account.account_number||"";
+      document.getElementById("raenestBankName").value=account.bank_name||"";document.getElementById("raenestCountry").value=account.country||"";document.getElementById("raenestRouting").value=account.routing_code||"";
+      status.innerHTML='Raenest account status: <span class="rewards-status '+statusClass(account.verification_status)+'">'+esc(account.verification_status||"pending")+'</span>';
+    }else{status.textContent="No Raenest payout account saved yet. Add your receiving details for verification.";}
+    const verified=account?.verification_status==="approved";
+    const wdButton=document.getElementById("rewardsWithdrawalButton");wdButton.disabled=!verified||Number(stats.available_usd||0)<10;
+    renderRewardsRows("rewardsCommissionHistory",data.commissions||[],"commission");
+    renderRewardsRows("rewardsWithdrawalHistory",data.withdrawals||[],"withdrawal");
+    if(feedback) feedback.textContent="Your referral and commission information is up to date.";
+  }catch(error){console.error("Rewards dashboard error:",error);if(feedback)feedback.textContent="Rewards information is temporarily unavailable. The referral service needs its Rewards page actions enabled.";
+    document.getElementById("rewardsCommissionHistory").textContent="Commission history will appear here when the rewards service is connected.";
+    document.getElementById("rewardsWithdrawalHistory").textContent="Withdrawal history will appear here when the rewards service is connected.";
+  }
+}
+function renderRewardsRows(id,rows,type){
+  const host=document.getElementById(id);if(!host)return;
+  if(!rows.length){host.innerHTML='<div class="rewards-empty">No '+(type==="commission"?"commission":"withdrawal")+' records yet.</div>';return;}
+  const isCommission=type==="commission";
+  host.innerHTML='<div style="overflow-x:auto"><table class="rewards-table"><thead><tr><th>Date</th><th>'+ (isCommission?'Purchase':'Amount') +'</th><th>Amount</th><th>Status</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(dateLabel(r.created_at||r.requested_at))+'</td><td>'+esc(isCommission?(r.product_type||"Eligible purchase"):"Raenest payout")+'</td><td>'+usd(isCommission?r.commission_usd:r.amount_usd)+'</td><td><span class="rewards-status '+statusClass(r.status)+'">'+esc(r.status||"pending")+'</span></td></tr>').join('')+'</tbody></table></div>';
+}
+async function copyRewardsReferralLink(){const value=document.getElementById("rewardsReferralLink").value;if(!value)return;try{await navigator.clipboard.writeText(value);document.getElementById("rewardsReferralFeedback").textContent="Referral link copied.";}catch{document.getElementById("rewardsReferralFeedback").textContent="Please select and copy your referral link.";}}
+async function saveRaenestAccount(event){
+  event.preventDefault();if(!currentSession)return;
+  const button=document.getElementById("raenestSaveButton"),feedback=document.getElementById("raenestAccountFeedback");
+  const account={raenest_email:document.getElementById("raenestEmail").value.trim(),account_holder_name:document.getElementById("raenestHolder").value.trim(),currency:document.getElementById("raenestCurrency").value,account_number:document.getElementById("raenestAccountNumber").value.trim(),bank_name:document.getElementById("raenestBankName").value.trim(),country:document.getElementById("raenestCountry").value.trim(),routing_code:document.getElementById("raenestRouting").value.trim()||null};
+  button.disabled=true;button.textContent="Submitting…";feedback.textContent="";
+  try{const {data,error}=await supabaseClient.functions.invoke("referral-engine",{body:{action:"save_raenest_account",account}});if(error)throw error;if(!data?.success)throw new Error(data?.error||"Account submission failed.");feedback.textContent="Your Raenest details were submitted for verification. Withdrawals stay locked until approval.";await loadRewardsDashboard();}
+  catch(error){feedback.textContent=error.message||"We couldn't submit your Raenest details. Please try again.";}
+  finally{button.disabled=false;button.textContent="Submit account for verification";}
+}
+async function requestRewardsWithdrawal(event){
+  event.preventDefault();if(!currentSession)return;
+  const amount=Number(document.getElementById("rewardsWithdrawalAmount").value),button=document.getElementById("rewardsWithdrawalButton"),feedback=document.getElementById("rewardsWithdrawalFeedback");
+  if(!Number.isFinite(amount)||amount<10){feedback.textContent="The minimum withdrawal is $10 USD.";return;}
+  button.disabled=true;button.textContent="Submitting…";feedback.textContent="";
+  try{const {data,error}=await supabaseClient.functions.invoke("referral-engine",{body:{action:"request_withdrawal",amount_usd:amount}});if(error)throw error;if(!data?.success)throw new Error(data?.error||"Withdrawal request failed.");feedback.textContent="Your withdrawal request has been submitted for HustleCore review.";document.getElementById("rewardsWithdrawalForm").reset();await loadRewardsDashboard();}
+  catch(error){feedback.textContent=error.message||"We couldn't submit your withdrawal request. Please try again.";}
+  finally{button.textContent="Request withdrawal";button.disabled=false;}
+}
 
 function openModal(mode){
   authMode = mode === "login" ? "login" : "signup";
@@ -813,6 +955,7 @@ async function loadDashboard(session){
     document.getElementById("customerRequestPage").hidden=isAdmin;
     document.getElementById("customerReportsPage").hidden=isAdmin;
     document.getElementById("customerProfilePage").hidden=isAdmin;
+    document.getElementById("customerRewardsPage").hidden=isAdmin;
     if(!isAdmin){
       populateCustomerProfile(session,profile);
       // Every customer login and restored session starts at Overview.
@@ -820,7 +963,7 @@ async function loadDashboard(session){
     }
     document.querySelector(".nav-actions").style.display="none";
     await refreshDashboardData();
-    if(!isAdmin) await loadMyReferral();
+    if(!isAdmin){ await loadMyReferral(); await loadRewardsDashboard(); }
   }catch(error){
     setDashboardMessage("customerRequests",error.message || "We couldn't load your dashboard.");
     setDashboardMessage("customerReports","Please refresh the page or contact HustleCore if this continues.");
@@ -968,7 +1111,7 @@ function renderCustomerPaymentOverview(requests,payments=[]){
 }
 
 function showCustomerView(view){
-  const views={overview:"customerOverviewPage",request:"customerRequestPage",reports:"customerReportsPage",profile:"customerProfilePage"};
+  const views={overview:"customerOverviewPage",request:"customerRequestPage",reports:"customerReportsPage",profile:"customerProfilePage",rewards:"customerRewardsPage"};
   if(!Object.prototype.hasOwnProperty.call(views,view)) view="overview";
   Object.entries(views).forEach(([key,id])=>{
     const el=document.getElementById(id);
@@ -980,6 +1123,7 @@ function showCustomerView(view){
     if(active) button.setAttribute("aria-current","page");
     else button.removeAttribute("aria-current");
   });
+  if(view==="rewards") loadRewardsDashboard();
   if(view==="request" && !activePaymentRequestId){document.getElementById("reviewRequestForm").hidden=false;document.getElementById("reviewPaymentPanel").hidden=true;}
   document.getElementById("dashboard").scrollIntoView({behavior:"smooth",block:"start"});
 }
