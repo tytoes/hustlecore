@@ -884,6 +884,15 @@ async function handleAuth(event){
       result=await supabaseClient.auth.signInWithPassword({email,password});
     }
     if(result.error) throw result.error;
+   const referralCode = new URLSearchParams(window.location.search).get("ref") || result.data.user?.user_metadata?.referral_code;
+
+if(result.data.session && referralCode){
+  const {data: referralResult, error: referralError} = await supabaseClient.functions.invoke("referral-engine",{
+    body:{action:"apply_referral",referral_code:referralCode}
+  });
+  if(referralError) console.error("Referral attribution error:",referralError);
+  else console.log("Referral attribution response:",referralResult);
+ }
     if(authMode==="signup" && !result.data.session){
       showNotice("Account created. Check your email and confirm your address, then log in.");
     }else{
