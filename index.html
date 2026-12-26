@@ -879,7 +879,7 @@ async function handleAuth(event){
   try{
     let result;
     if(authMode==="signup"){
-      result=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin}});
+      result=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin,data:{referral_code:new URLSearchParams(window.location.search).get("ref")}}});
     }else{
       result=await supabaseClient.auth.signInWithPassword({email,password});
     }
