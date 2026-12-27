@@ -386,29 +386,72 @@ body.customer-mode #siteHeader .text-nav:hover{
 @media(max-width:760px){.rewards-stats{grid-template-columns:1fr 1fr}.rewards-grid{grid-template-columns:1fr}}
 @media(max-width:480px){.rewards-form-grid{grid-template-columns:1fr}.rewards-form-grid .field.full{grid-column:auto}.rewards-link{flex-wrap:wrap}.rewards-link input{flex-basis:100%}.rewards-link button{width:100%}.rewards-stat strong{font-size:22px}}
 
+
+/* Unified navigation menu and audience section */
+#siteHeader.nav{position:relative;z-index:20}
+.header-right{display:flex;align-items:center;gap:22px}
+.affiliate-header-cta{color:var(--yellow);font-size:13px;font-weight:900;letter-spacing:.7px;text-decoration:none;white-space:nowrap}
+.menu-toggle{width:44px;height:42px;border:1px solid var(--line);border-radius:10px;background:var(--panel);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;cursor:pointer}
+.menu-toggle span{width:19px;height:2px;background:var(--white);border-radius:3px;display:block}
+.site-menu{position:absolute;right:0;top:calc(100% + 10px);width:min(300px,calc(100vw - 30px));padding:12px;background:#142318;border:1px solid #46613a;border-radius:14px;box-shadow:0 18px 45px #0009;z-index:50}
+.site-menu[hidden]{display:none!important}
+.site-menu a,.site-menu button{display:block;width:100%;text-align:left;padding:13px 12px;color:var(--white);text-decoration:none;background:transparent;border:0;border-radius:8px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.site-menu a:hover,.site-menu button:hover{background:#263d27;color:var(--yellow)}
+.customer-menu,.admin-menu{display:none}
+body.customer-mode .site-menu .public-menu,body.admin-mode .site-menu .public-menu{display:none}
+body.customer-mode .site-menu .customer-menu{display:block}
+body.admin-mode .site-menu .admin-menu{display:block}
+body.customer-mode .affiliate-header-cta,body.admin-mode .affiliate-header-cta{display:none}
+body.customer-mode .nav-actions,body.admin-mode .nav-actions{display:none!important}
+.audience-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.audience-grid .card{scroll-margin-top:95px}
+.affiliate-note{font-size:12px!important;color:var(--yellow)!important;border-top:1px solid var(--line);padding-top:12px;margin-top:18px}
+@media(max-width:760px){
+ #siteHeader.nav{height:auto;min-height:68px;display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:10px;padding:10px 0}
+ .header-right{gap:12px}
+ .affiliate-header-cta{font-size:11px;letter-spacing:.3px}
+ .menu-toggle{width:40px;height:40px;flex:0 0 40px}
+ .audience-grid{grid-template-columns:1fr}
+ body.customer-mode #siteHeader.nav,body.admin-mode #siteHeader.nav{display:flex!important;grid-template-areas:none;grid-template-columns:none;grid-template-rows:none}
+ body.customer-mode #siteHeader .header-right,body.admin-mode #siteHeader .header-right{margin-left:auto}
+}
+
 </style>
 </head>
 <body>
 <header class="wrap nav" id="siteHeader">
   <a class="brand wordmark" href="#home" aria-label="HustleCore"><img src="hustlecore-logo.jpg" alt=""/> <span class="brand-name">HUSTLE<span>CORE</span></span></a>
-  <nav class="navlinks public-nav"><a href="#services">Services</a><a href="#how">How it works</a><a href="#learn">Learning</a></nav>
-  <nav class="navlinks admin-nav" aria-label="Administrator navigation">
-    <a href="#adminOverview">Overview</a><a href="#adminRequestsSection">Customer requests</a><a href="#adminReportsSection">Reports</a>
+  <div class="header-right">
+    <a class="affiliate-header-cta" href="#affiliate">BECOME AN AFFILIATE</a>
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="siteMenu" onclick="toggleSiteMenu()"><span></span><span></span><span></span></button>
+  </div>
+  <nav class="site-menu" id="siteMenu" aria-label="Main navigation" hidden>
+    <div class="public-menu">
+      <a href="#home" onclick="closeSiteMenu()">Home</a>
+      <a href="#services" onclick="closeSiteMenu()">Products &amp; Services</a>
+      <a href="#about" onclick="closeSiteMenu()">About Us</a>
+      <a href="#siteFooter" onclick="closeSiteMenu()">Contact</a>
+      <button type="button" onclick="closeSiteMenu();openModal('login')">Login</button>
+    </div>
+    <div class="customer-menu">
+      <button type="button" onclick="showCustomerView('overview');closeSiteMenu()">Overview</button>
+      <button type="button" onclick="showCustomerView('request');closeSiteMenu()">Request a review</button>
+      <button type="button" onclick="showCustomerView('reports');closeSiteMenu()">My reports</button>
+      <button type="button" onclick="showCustomerView('profile');closeSiteMenu()">My profile</button>
+      <button type="button" onclick="showCustomerView('rewards');closeSiteMenu()">Rewards &amp; Commission</button>
+      <button type="button" onclick="signOut();closeSiteMenu()">Log out</button>
+    </div>
+    <div class="admin-menu">
+      <a href="#adminOverview" onclick="closeSiteMenu()">Overview</a>
+      <a href="#adminRequestsSection" onclick="closeSiteMenu()">Customer requests</a>
+      <a href="#adminReportsSection" onclick="closeSiteMenu()">Reports</a>
+      <button type="button" onclick="signOut();closeSiteMenu()">Log out</button>
+    </div>
   </nav>
-  <nav class="navlinks customer-nav" id="customerNav" aria-label="Customer navigation">
-    <button type="button" class="text-nav active" data-customer-view="overview" onclick="showCustomerView('overview')">Overview</button>
-    <button type="button" class="text-nav" data-customer-view="request" onclick="showCustomerView('request')">Request a review</button>
-    <button type="button" class="text-nav" data-customer-view="reports" onclick="showCustomerView('reports')">My reports</button>
-    <button type="button" class="text-nav" data-customer-view="profile" onclick="showCustomerView('profile')">My profile</button>
-    <button type="button" class="text-nav" data-customer-view="rewards" onclick="showCustomerView('rewards')">Rewards & Commission</button>
-  </nav>
-  <div class="nav-actions"><button class="btn" onclick="openModal('login')">Log in</button><button class="btn primary" onclick="openModal('signup')">Get started</button></div>
-  <div class="admin-header-actions"><span class="admin-label">ADMIN</span><button class="btn" type="button" onclick="signOut()">Log out</button></div>
-  <div class="customer-header-actions"><button class="btn" type="button" onclick="signOut()">Log out</button></div>
 </header>
 <main id="home">
   <div class="wrap hero">
-    <div><div class="eyebrow">Your e-commerce growth starts here</div><h1>Build smarter.<br><em>Grow stronger.</em></h1><p>Practical guidance for people building online businesses. Get clear feedback on your store, strengthen your customer experience and keep learning as you grow.</p><div class="hero-buttons"><a class="btn primary" href="#services">Explore services&nbsp; →</a><button class="btn" onclick="openModal('signup')">Create an account</button></div></div>
+    <div><div class="eyebrow">Your e-commerce growth starts here</div><h1>Build smarter.<br><em>Grow stronger.</em></h1><p>Whether you are building an online store or helping others discover better e-commerce tools, HustleCore brings practical learning, store feedback and growth opportunities together.</p><div class="hero-buttons"><a class="btn primary" href="#services">Explore services&nbsp; →</a><button class="btn" onclick="openModal('signup')">Create an account</button></div></div>
     <div class="hero-card"><div><div class="eyebrow">The HustleCore mindset</div><div class="big">BUILD<br>WITH<br>INTENT.</div><div class="mini">Less guesswork. Better decisions. Consistent progress.</div></div><div class="statrow"><div class="stat"><b>Learn</b><span>Build your knowledge</span></div><div class="stat"><b>Build</b><span>Improve your store</span></div><div class="stat"><b>Grow</b><span>Keep moving forward</span></div></div></div>
   </div>
   <section id="services"><div class="wrap"><div class="section-head"><div><div class="eyebrow">What we offer</div><h2>Support for your next move.</h2></div><p>Start with a practical store review or build your knowledge with our learning resources.</p></div>
@@ -417,6 +460,12 @@ body.customer-mode #siteHeader .text-nav:hover{
     <article class="card"><div class="tag">Learn at your pace</div><h3>90-Day Dropshipping Guide</h3><p>A guided learning resource designed to help you understand the foundations and work through your next steps.</p><div class="price">$30 <small>90-day learning guide</small></div><ul class="list"><li>Structured 90-day learning path</li><li>Practical topics and checkpoints</li><li>Build a stronger foundation</li><li>Learn before you scale</li></ul><a class="btn primary" href="https://thehustlecore.gumroad.com/l/pvvxso/Hustlecore25" target="_blank" rel="noopener noreferrer">Get the 90-Day Guide ↗</a></article>
     <article class="card"><div class="tag">Coming later</div><h3>Learning & Mentorship</h3><p>More practical resources, training and support for people building their e-commerce skills.</p><div class="price">Coming soon</div><ul class="list"><li>Educational resources</li><li>Practical business lessons</li><li>Community opportunities</li><li>Future mentorship programmes</li></ul><button class="btn" onclick="openModal('signup')">Stay informed</button></article>
   </div></div></section>
+  <section id="about"><div class="wrap"><div class="section-head"><div><div class="eyebrow">About HustleCore</div><h2>One platform. Two ways to grow.</h2></div><p>HustleCore supports people building online businesses and people who want to help others discover practical tools and guidance.</p></div>
+    <div class="audience-grid">
+      <article class="card"><div class="tag">For customers</div><h3>Learn, improve and move forward.</h3><p>Explore digital learning resources, request a structured store review, keep track of your reports and access your customer account in one place.</p></article>
+      <article class="card" id="affiliate"><div class="tag">For affiliates</div><h3>Share HustleCore. Grow with us.</h3><p>Affiliates will be able to share a personal referral link, introduce new customers to HustleCore and track eligible referrals and commissions through an affiliate workspace.</p><p class="affiliate-note">Affiliate registration and the affiliate workspace are being prepared for launch.</p></article>
+    </div>
+  </div></section>
   <section id="how"><div class="wrap"><div class="section-head"><div><div class="eyebrow">Simple process</div><h2>From first step to clear next steps.</h2></div></div><div class="steps"><div class="step"><b>01 · Create your account</b><p>Set up your customer profile to keep your requests and updates together.</p></div><div class="step"><b>02 · Tell us what you need</b><p>Share your store details and the areas where you want feedback.</p></div><div class="step"><b>03 · Receive your review</b><p>Once payment is verified, we review your store and send your report.</p></div></div></div></section>
   <section id="learn"><div class="wrap feature"><div class="card"><div class="feature-number">01</div><div class="eyebrow">Learn</div><h3>Understand the work behind the store.</h3><p>Build your knowledge with accessible, practical learning resources.</p></div><div class="card"><div class="feature-number">02</div><div class="eyebrow">Build</div><h3>Make improvements with purpose.</h3><p>Use structured feedback to improve how your store communicates and guides shoppers.</p></div></div></section>
   <section><div class="wrap"><div class="cta"><div><h2>Ready to build with intent?</h2><p>Take the next step with HustleCore.</p></div><button class="btn" onclick="openModal('signup')">Get started&nbsp; →</button></div></div></section>
@@ -853,6 +902,27 @@ async function requestRewardsWithdrawal(event){
   catch(error){feedback.textContent=error.message||"We couldn't submit your withdrawal request. Please try again.";}
   finally{button.textContent="Request withdrawal";button.disabled=false;}
 }
+
+function toggleSiteMenu(){
+  const menu=document.getElementById("siteMenu");
+  const button=document.getElementById("menuToggle");
+  const opening=menu.hidden;
+  menu.hidden=!opening;
+  button.setAttribute("aria-expanded",String(opening));
+  button.setAttribute("aria-label",opening?"Close navigation menu":"Open navigation menu");
+}
+function closeSiteMenu(){
+  const menu=document.getElementById("siteMenu");
+  const button=document.getElementById("menuToggle");
+  if(menu)menu.hidden=true;
+  if(button){button.setAttribute("aria-expanded","false");button.setAttribute("aria-label","Open navigation menu");}
+}
+document.addEventListener("keydown",function(event){if(event.key==="Escape")closeSiteMenu();});
+document.addEventListener("click",function(event){
+  const menu=document.getElementById("siteMenu");
+  const header=document.getElementById("siteHeader");
+  if(menu&&!menu.hidden&&header&&!header.contains(event.target))closeSiteMenu();
+});
 
 function openModal(mode){
   authMode = mode === "login" ? "login" : "signup";
