@@ -980,7 +980,7 @@ async function saveREANESTAccount(event){
   const button=document.getElementById("reanestSaveButton"),feedback=document.getElementById("reanestAccountFeedback");
   const account={reanest_email:document.getElementById("reanestEmail").value.trim(),account_holder_name:document.getElementById("reanestHolder").value.trim(),currency:document.getElementById("reanestCurrency").value,account_number:document.getElementById("reanestAccountNumber").value.trim(),bank_name:document.getElementById("reanestBankName").value.trim(),country:document.getElementById("reanestCountry").value.trim(),routing_code:document.getElementById("reanestRouting").value.trim()||null};
   button.disabled=true;button.textContent="Submitting…";feedback.textContent="";
-  try{const {data,error}=await supabaseClient.functions.invoke("referral-engine",{body:{action:"save_reanest_account",account}});if(error)throw error;if(!data?.success)throw new Error(data?.error||"Account submission failed.");feedback.textContent="Your Raenest details were submitted for verification. Withdrawals stay locked until approval.";await loadRewardsDashboard();}
+  try{const {data,error}=await supabaseClient.functions.invoke("referral-engine",{body:{action:"save_raenest_account",...account}});if(error)throw error;if(!data?.success)throw new Error(data?.error||"Account submission failed.");feedback.textContent="Your Raenest details were submitted for verification. Withdrawals stay locked until approval.";await loadRewardsDashboard();}
   catch(error){feedback.textContent=error.message||"We couldn't submit your Raenest details. Please try again.";}
   finally{button.disabled=false;button.textContent="Submit account for verification";}
 }
@@ -1496,7 +1496,7 @@ function renderAdminRequests(requests,reports,payments=[]){
         <h4>${esc(r.store_name)}</h4>
         <div class="request-meta">Customer ID: ${esc(r.user_id)}<br><a href="${esc(r.store_url)}" target="_blank" rel="noopener noreferrer">${esc(r.store_url)}</a><br>${esc(r.platform||"Platform not specified")} · ${esc(r.store_category||"Category not specified")}<br>Target: ${esc(r.target_market||"Not specified")}<br>Focus: ${esc(r.review_focus||"Full store review")}<br>Submitted: ${esc(dateLabel(r.created_at))}</div>
         ${r.customer_notes?`<p class="request-meta">Customer note: ${esc(r.customer_notes)}</p>`:""}
-        ${payments.filter(p=>p.request_id===r.id).slice(0,1).map(p=>`<p class="request-meta"><strong>Payment submitted:</strong> ${esc(p.payer_name||"Name not supplied")} · Ref: ${esc(p.payment_reference)} · Date: ${esc(dateLabel(p.payment_date))}<br><strong>Verification:</strong> ${esc(p.status||"submitted")} ${p.proof_path?`· <button class="btn small-btn" type="button" onclick="openPaymentProof('${esc(p.proof_path)}')">View evidence</button>`:""}</p>`).join("")}
+        ${payments.filter(p=>p.request_id===r.id).slice(0,1).map(p=>`<p class="request-meta"><strong>Payment submitted:</strong> ${esc(p.payer_name||"Name not supplied")} · Ref: ${esc(p.payment_reference)} · Date: ${esc(dateLabel(p.payment_date))}<br><strong>Verification:</strong> ${esc(p.status||"submitted")} ${p.proof_path?`· <button class="btn small-btn" type="button" onclick="openPaymentProof('${esc(p.proof_path)}')">View evidence</button>`:""}</p>${p.status==="submitted"?`<div class="payment-review-actions"><button class="btn primary small-btn" type="button" onclick="verifyReviewPayment('${esc(r.id)}','${esc(p.id)}','verified')">Confirm payment</button><button class="btn small-btn" type="button" onclick="verifyReviewPayment('${esc(r.id)}','${esc(p.id)}','rejected')">Reject payment</button></div>`:""}` ).join("")}
         <span class="status-pill">${esc(prettyStatus(r.status))}</span>
         ${customerReports.length?`<p class="request-meta">${customerReports.length} report file(s) uploaded.</p>`:""}
       </div>
@@ -1504,7 +1504,6 @@ function renderAdminRequests(requests,reports,payments=[]){
         <label class="field"><span>Update request status</span>
           <select id="status-${esc(r.id)}">
             <option value="awaiting_payment" ${r.status==="awaiting_payment"?"selected":""}>Awaiting payment</option>
-            <option value="paid" ${r.status==="paid"?"selected":""}>Payment confirmed</option>
             <option value="in_progress" ${r.status==="in_progress"?"selected":""}>In progress</option>
             <option value="delivered" ${r.status==="delivered"?"selected":""}>Report delivered</option>
             <option value="cancelled" ${r.status==="cancelled"?"selected":""}>Cancelled</option>
@@ -1604,16 +1603,29 @@ async function openPaymentProof(path){
   if(error){alert("Payment evidence could not be opened: "+error.message);return;}
   window.open(data.signedUrl,"_blank","noopener,noreferrer");
 }
+async function verifyReviewPayment(requestId,paymentId,decision){
+  const feedback=document.getElementById("admin-feedback-"+requestId);
+  if(!currentSession || currentProfile?.role!=="admin"){feedback.textContent="Administrator access is required.";return;}
+  if(!["verified","rejected"].includes(decision))return;
+  const note=decision==="rejected"?(prompt("Reason for rejecting this payment (required):")||"").trim():"";
+  if(decision==="rejected" && !note){feedback.textContent="Please provide a rejection reason.";return;}
+  if(!confirm(decision==="verified"?"Confirm that this payment has been checked and received?":"Reject this payment submission?"))return;
+  feedback.textContent="Updating payment verification…";
+  try{
+    const {data,error}=await supabaseClient.rpc("admin_verify_store_review_payment",{p_request_id:requestId,p_payment_id:paymentId,p_decision:decision,p_admin_note:note||null});
+    if(error)throw error;
+    if(data?.success===false)throw new Error(data.error||"Payment verification failed.");
+    feedback.textContent=decision==="verified"?"Payment confirmed and request updated.":"Payment rejected; the customer can submit corrected evidence.";
+    await refreshDashboardData();
+  }catch(error){feedback.textContent=error.message||"Payment verification could not be completed.";}
+}
 async function updateRequestStatus(requestId){
   const feedback=document.getElementById("admin-feedback-"+requestId);
   const status=document.getElementById("status-"+requestId).value;
+  if(status==="paid"){feedback.textContent="Use Confirm payment after checking the submitted payment evidence.";return;}
   feedback.textContent="Saving…";
   const {error}=await supabaseClient.from("store_review_requests").update({status}).eq("id",requestId);
   if(error){feedback.textContent=error.message;return;}
-  if(status==="paid"){
-    const {error:paymentError}=await supabaseClient.from("review_payment_submissions").update({status:"verified"}).eq("request_id",requestId);
-    if(paymentError){feedback.textContent="Request status updated, but payment verification status could not be updated: "+paymentError.message;await refreshDashboardData();return;}
-  }
   feedback.textContent="Status updated.";
   await refreshDashboardData();
 }
