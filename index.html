@@ -738,19 +738,19 @@ body.affiliate-mode #customerRewardsPage{display:block!important}
         </section>
         <section class="rewards-panel">
           <h4>Raenest payout account</h4><p>Raenest is the only supported payout provider. Do not enter your Raenest password, PIN or one-time verification code.</p>
-          <div id="reanestAccountStatus" class="rewards-note">No payout account has been verified yet. Add your Raenest receiving details for review.</div>
-          <form id="reanestAccountForm" onsubmit="saveREANESTAccount(event)">
+          <div id="raenestAccountStatus" class="rewards-note">No payout account has been verified yet. Add your Raenest receiving details for review.</div>
+          <form id="raenestAccountForm" onsubmit="saveRAENESTAccount(event)">
             <div class="rewards-form-grid">
-              <label class="field full"><span>Raenest registered email *</span><input id="reanestEmail" type="email" maxlength="160" required autocomplete="email" placeholder="Email linked to your Raenest account"></label>
-              <label class="field"><span>Account holder name *</span><input id="reanestHolder" maxlength="120" required placeholder="Name on receiving account"></label>
-              <label class="field"><span>Account currency *</span><select id="reanestCurrency" required><option value="USD">USD</option><option value="NGN">NGN</option><option value="GBP">GBP</option><option value="EUR">EUR</option></select></label>
-              <label class="field full"><span>Receiving account number / identifier *</span><input id="reanestAccountNumber" maxlength="100" required autocomplete="off" placeholder="Raenest receiving account details"></label>
-              <label class="field"><span>Bank / receiving institution *</span><input id="reanestBankName" maxlength="120" required placeholder="Bank or institution name"></label>
-              <label class="field"><span>Country *</span><input id="reanestCountry" maxlength="80" required placeholder="Country of receiving account"></label>
-              <label class="field full"><span>Routing / sort code (if applicable)</span><input id="reanestRouting" maxlength="100" placeholder="Optional, if shown in Raenest"></label>
+              <label class="field full"><span>Raenest registered email *</span><input id="raenestEmail" type="email" maxlength="160" required autocomplete="email" placeholder="Email linked to your Raenest account"></label>
+              <label class="field"><span>Account holder name *</span><input id="raenestHolder" maxlength="120" required placeholder="Name on receiving account"></label>
+              <label class="field"><span>Account currency *</span><select id="raenestCurrency" required><option value="USD">USD</option><option value="NGN">NGN</option><option value="GBP">GBP</option><option value="EUR">EUR</option></select></label>
+              <label class="field full"><span>Receiving account number / identifier *</span><input id="raenestAccountNumber" maxlength="100" required autocomplete="off" placeholder="Raenest receiving account details"></label>
+              <label class="field"><span>Bank / receiving institution *</span><input id="raenestBankName" maxlength="120" required placeholder="Bank or institution name"></label>
+              <label class="field"><span>Country *</span><input id="raenestCountry" maxlength="80" required placeholder="Country of receiving account"></label>
+              <label class="field full"><span>Routing / sort code (if applicable)</span><input id="raenestRouting" maxlength="100" placeholder="Optional, if shown in Raenest"></label>
             </div>
-            <button class="btn primary" id="reanestSaveButton" type="submit">Submit account for verification</button>
-            <p class="form-feedback" id="reanestAccountFeedback" role="status" aria-live="polite"></p>
+            <button class="btn primary" id="raenestSaveButton" type="submit">Submit account for verification</button>
+            <p class="form-feedback" id="raenestAccountFeedback" role="status" aria-live="polite"></p>
           </form>
           <div class="rewards-note">Your payout details are private. They are used only to verify and process HustleCore commission withdrawals. Updating details resets verification.</div>
         </section>
@@ -951,11 +951,11 @@ async function loadRewardsDashboard(){
     set("overviewReferralCount",stats.total_referrals??0);set("overviewPaidReferralCount",stats.paid_referrals??0);
     const link=data.referral_link||myReferralData?.referral_link||"";document.getElementById("rewardsReferralLink").value=link;
     const account=data.payout_account||null;
-    const status=document.getElementById("reanestAccountStatus");
+    const status=document.getElementById("raenestAccountStatus");
     if(account){
-      document.getElementById("reanestEmail").value=account.reanest_email||"";document.getElementById("reanestHolder").value=account.account_holder_name||"";
-      document.getElementById("reanestCurrency").value=account.currency||"USD";document.getElementById("reanestAccountNumber").value=account.account_number||"";
-      document.getElementById("reanestBankName").value=account.bank_name||"";document.getElementById("reanestCountry").value=account.country||"";document.getElementById("reanestRouting").value=account.routing_code||"";
+      document.getElementById("raenestEmail").value=account.raenest_email||"";document.getElementById("raenestHolder").value=account.account_holder_name||"";
+      document.getElementById("raenestCurrency").value=account.currency||"USD";document.getElementById("raenestAccountNumber").value=account.account_number||"";
+      document.getElementById("raenestBankName").value=account.bank_name||"";document.getElementById("raenestCountry").value=account.country||"";document.getElementById("raenestRouting").value=account.routing_code||"";
       status.innerHTML='Raenest account status: <span class="rewards-status '+statusClass(account.verification_status)+'">'+esc(account.verification_status||"pending")+'</span>';
     }else{status.textContent="No Raenest payout account saved yet. Add your receiving details for verification.";}
     const verified=account?.verification_status==="approved";
@@ -975,10 +975,10 @@ function renderRewardsRows(id,rows,type){
   host.innerHTML='<div style="overflow-x:auto"><table class="rewards-table"><thead><tr><th>Date</th><th>'+ (isCommission?'Purchase':'Amount') +'</th><th>Amount</th><th>Status</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(dateLabel(r.created_at||r.requested_at))+'</td><td>'+esc(isCommission?(r.product_type||"Eligible purchase"):"Raenest payout")+'</td><td>'+usd(isCommission?r.commission_usd:r.amount_usd)+'</td><td><span class="rewards-status '+statusClass(r.status)+'">'+esc(r.status||"pending")+'</span></td></tr>').join('')+'</tbody></table></div>';
 }
 async function copyRewardsReferralLink(){const value=document.getElementById("rewardsReferralLink").value;if(!value)return;try{await navigator.clipboard.writeText(value);document.getElementById("rewardsReferralFeedback").textContent="Referral link copied.";}catch{document.getElementById("rewardsReferralFeedback").textContent="Please select and copy your referral link.";}}
-async function saveREANESTAccount(event){
+async function saveRAENESTAccount(event){
   event.preventDefault();if(!currentSession)return;
-  const button=document.getElementById("reanestSaveButton"),feedback=document.getElementById("reanestAccountFeedback");
-  const account={reanest_email:document.getElementById("reanestEmail").value.trim(),account_holder_name:document.getElementById("reanestHolder").value.trim(),currency:document.getElementById("reanestCurrency").value,account_number:document.getElementById("reanestAccountNumber").value.trim(),bank_name:document.getElementById("reanestBankName").value.trim(),country:document.getElementById("reanestCountry").value.trim(),routing_code:document.getElementById("reanestRouting").value.trim()||null};
+  const button=document.getElementById("raenestSaveButton"),feedback=document.getElementById("raenestAccountFeedback");
+  const account={raenest_email:document.getElementById("raenestEmail").value.trim(),account_holder_name:document.getElementById("raenestHolder").value.trim(),currency:document.getElementById("raenestCurrency").value,account_number:document.getElementById("raenestAccountNumber").value.trim(),bank_name:document.getElementById("raenestBankName").value.trim(),country:document.getElementById("raenestCountry").value.trim(),routing_code:document.getElementById("raenestRouting").value.trim()||null};
   button.disabled=true;button.textContent="Submitting…";feedback.textContent="";
   try{const {data,error}=await supabaseClient.functions.invoke("referral-engine",{body:{action:"save_raenest_account",...account}});if(error)throw error;if(!data?.success)throw new Error(data?.error||"Account submission failed.");feedback.textContent="Your Raenest details were submitted for verification. Withdrawals stay locked until approval.";await loadRewardsDashboard();}
   catch(error){feedback.textContent=error.message||"We couldn't submit your Raenest details. Please try again.";}
