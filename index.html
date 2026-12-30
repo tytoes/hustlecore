@@ -430,6 +430,39 @@ body.affiliate-mode #customerOverviewPage,body.affiliate-mode #customerRequestPa
 body.affiliate-mode #customerRewardsPage{display:block!important}
 @media(max-width:480px){.account-type-choices{grid-template-columns:1fr}}
 
+
+/* HustleCore admin console v1 */
+body.admin-mode #dashboard .wrap{width:min(1440px,calc(100% - 28px))}
+body.admin-mode #dashboard{padding-top:24px}
+.admin-console{display:grid;grid-template-columns:235px minmax(0,1fr);gap:18px;align-items:start}
+.admin-sidebar{position:sticky;top:14px;background:#101a15;border:1px solid #304331;border-radius:16px;padding:14px;min-height:620px}
+.admin-sidebar-brand{padding:10px 10px 18px;border-bottom:1px solid #304331;margin-bottom:12px;font-weight:900;font-size:19px}
+.admin-sidebar-brand span{color:var(--yellow)}
+.admin-sidebar nav{display:grid;gap:5px}
+.admin-sidebar button{display:flex;align-items:center;gap:10px;text-align:left;width:100%;border:0;border-radius:9px;padding:11px 12px;background:transparent;color:#dce4d9;font-weight:650;font-size:13px}
+.admin-sidebar button:hover,.admin-sidebar button.active{background:var(--yellow);color:#111}
+.admin-main{min-width:0}
+.admin-view{display:none}.admin-view.active{display:block}
+.admin-page-title{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin:8px 0 20px}
+.admin-page-title h3{font-size:28px;margin:3px 0}.admin-page-title p{margin:0;color:var(--muted);font-size:13px}
+.admin-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.admin-kpi{background:linear-gradient(145deg,#1c3022,#142318);border:1px solid #304331;border-radius:13px;padding:17px;min-width:0}
+.admin-kpi small{display:block;color:#b8c4b5;font-size:12px}.admin-kpi strong{display:block;font-size:27px;margin-top:5px}
+.admin-grid-two{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;margin:14px 0}
+.admin-card{background:#142318;border:1px solid #304331;border-radius:14px;padding:18px;min-width:0}
+.admin-card h4{margin:0 0 13px;font-size:16px}
+.admin-bars{display:grid;gap:11px}.admin-bar-row{display:grid;grid-template-columns:90px minmax(30px,1fr) 52px;gap:9px;align-items:center;font-size:12px}
+.admin-bar-track{height:11px;background:#26382a;border-radius:99px;overflow:hidden}.admin-bar-fill{height:100%;background:linear-gradient(90deg,#a8c900,#e0e900);border-radius:99px}
+.admin-table-wrap{overflow:auto}.admin-table{width:100%;border-collapse:collapse;font-size:12px;min-width:520px}.admin-table th,.admin-table td{text-align:left;padding:12px 10px;border-bottom:1px solid #304331;white-space:nowrap}.admin-table th{color:#b8c4b5;font-weight:700}.admin-empty{border:1px dashed #50604c;border-radius:10px;padding:17px;color:#b8c4b5;font-size:13px}
+.admin-chip{display:inline-block;padding:4px 8px;border-radius:30px;background:#293c28;color:#e2edb4;font-size:11px}
+.admin-chart{width:100%;height:210px;display:block}.admin-chart text{fill:#aeb9aa;font-size:10px}
+.admin-country-legend{display:flex;gap:12px;flex-wrap:wrap;color:#c6d0c3;font-size:12px;margin-top:10px}
+.admin-country-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--yellow);margin-right:5px}
+body.admin-mode #dashboard .admin-panel{display:none!important}
+body.admin-mode #dashboard .admin-overview-metrics{display:none!important}
+@media(max-width:980px){.admin-console{grid-template-columns:1fr}.admin-sidebar{position:static;min-height:0}.admin-sidebar nav{display:flex;overflow-x:auto;padding-bottom:4px}.admin-sidebar button{width:auto;white-space:nowrap}.admin-sidebar-brand{display:none}.admin-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.admin-grid-two{grid-template-columns:1fr}.admin-page-title h3{font-size:23px}.admin-kpi strong{font-size:23px}.admin-sidebar{padding:8px}.admin-sidebar button{padding:10px;font-size:12px}}
+
 </style>
 </head>
 <body>
@@ -752,17 +785,56 @@ body.affiliate-mode #customerRewardsPage{display:block!important}
     </div>
 
     <div id="adminPanel" class="admin-workspace" hidden>
-      <section class="dashbox admin-panel" id="adminRequestsSection">
-        <div class="eyebrow">Operations</div><h3>Customer review requests</h3>
-        <p class="muted">Review each submission, confirm Raenest payments manually, update progress and deliver completed reports.</p>
-        <div id="adminRequests"><p class="muted">Loading customer requests…</p></div>
-      </section>
-
-      <section class="dashbox admin-panel" id="adminReportsSection">
-        <div class="eyebrow">Deliverables</div><h3>Reports delivered</h3>
-        <p class="muted">A record of private reports uploaded to customer dashboards.</p>
-        <div id="adminReports"><p class="muted">Loading reports…</p></div>
-      </section>
+      <div class="admin-console">
+        <aside class="admin-sidebar">
+          <div class="admin-sidebar-brand">Hustle<span>Core</span><small style="display:block;color:#aeb9aa;font-size:10px;font-weight:600;letter-spacing:1.5px">ADMIN PORTAL</small></div>
+          <nav aria-label="Admin pages">
+            <button class="active" data-admin-view="overview" onclick="showAdminView('overview')">▦ Overview</button>
+            <button data-admin-view="reviews" onclick="showAdminView('reviews')">▤ Store Reviews</button>
+            <button data-admin-view="customers" onclick="showAdminView('customers')">♙ Customers</button>
+            <button data-admin-view="payments" onclick="showAdminView('payments')">▣ Payments &amp; Orders</button>
+            <button data-admin-view="reports" onclick="showAdminView('reports')">▧ Reports</button>
+            <button data-admin-view="affiliates" onclick="showAdminView('affiliates')">♧ Affiliates</button>
+            <button data-admin-view="withdrawals" onclick="showAdminView('withdrawals')">⇄ Withdrawals</button>
+            <button data-admin-view="followups" onclick="showAdminView('followups')">✉ Customer Follow-ups</button>
+            <button data-admin-view="activity" onclick="showAdminView('activity')">◷ Activity Log</button>
+            <button data-admin-view="settings" onclick="showAdminView('settings')">⚙ Settings</button>
+            <button onclick="signOut()">↪ Log out</button>
+          </nav>
+        </aside>
+        <div class="admin-main">
+          <section class="admin-view active" id="adminViewOverview">
+            <div class="admin-page-title"><div><div class="eyebrow">ADMIN WORKSPACE</div><h3>Welcome Admin Daniel 👋</h3><p>Here's what's happening across your HustleCore platform.</p></div><span class="admin-chip">Administrator</span></div>
+            <div class="admin-cards">
+              <div class="admin-kpi"><small>Registered Users</small><strong id="adminKpiUsers">—</strong></div>
+              <div class="admin-kpi"><small>Paid Clients</small><strong id="adminKpiPaid">—</strong></div>
+              <div class="admin-kpi"><small>Store Review Requests</small><strong id="adminKpiRequests">—</strong></div>
+              <div class="admin-kpi"><small>Active Affiliates</small><strong id="adminKpiAffiliates">—</strong></div>
+              <div class="admin-kpi"><small>Pending Payments</small><strong id="adminKpiPayments">—</strong></div>
+              <div class="admin-kpi"><small>Reports Delivered</small><strong id="adminKpiReports">—</strong></div>
+              <div class="admin-kpi"><small>Reviews In Progress</small><strong id="adminKpiProgress">—</strong></div>
+              <div class="admin-kpi"><small>Pending Withdrawals</small><strong id="adminKpiWithdrawals">—</strong></div>
+            </div>
+            <div class="admin-grid-two">
+              <div class="admin-card"><h4>Platform activity</h4><svg id="adminActivityChart" class="admin-chart" viewBox="0 0 560 210" role="img" aria-label="Platform activity chart"><text x="15" y="28">Activity chart will appear when records are loaded.</text></svg></div>
+              <div class="admin-card"><h4>Users by country</h4><div id="adminOverviewCountries" class="admin-bars"><div class="admin-empty">Country statistics will appear when profile records are loaded.</div></div><div class="admin-country-legend"><span><i></i>Customers</span><span><i style="background:#5b9bff"></i>Affiliates</span></div></div>
+            </div>
+            <div class="admin-grid-two">
+              <div class="admin-card"><h4>Recent store requests</h4><div id="adminOverviewRequests" class="admin-empty">Loading requests…</div></div>
+              <div class="admin-card"><h4>Recent reports</h4><div id="adminOverviewReports" class="admin-empty">Loading reports…</div></div>
+            </div>
+          </section>
+          <section class="admin-view" id="adminViewReviews"><div class="admin-page-title"><div><div class="eyebrow">OPERATIONS</div><h3>Store Reviews</h3><p>Review submissions, manage progress and deliver completed work.</p></div></div><div class="admin-card"><div id="adminRequests"><p class="muted">Loading customer requests…</p></div></div></section>
+          <section class="admin-view" id="adminViewCustomers"><div class="admin-page-title"><div><div class="eyebrow">CUSTOMER MANAGEMENT</div><h3>Customers</h3><p>Registered customers and their country distribution.</p></div></div><div class="admin-grid-two"><div class="admin-card"><h4>Customer country histogram</h4><div id="adminCustomerCountries" class="admin-bars"><div class="admin-empty">Loading customer countries…</div></div></div><div class="admin-card"><h4>Customer accounts</h4><div id="adminCustomerCount" class="admin-empty">Loading customer accounts…</div></div></div><div class="admin-card"><h4>Customer directory</h4><div id="adminCustomerTable" class="admin-table-wrap"></div></div></section>
+          <section class="admin-view" id="adminViewPayments"><div class="admin-page-title"><div><div class="eyebrow">FINANCE</div><h3>Payments &amp; Orders</h3><p>Payment evidence and store review order statuses.</p></div></div><div class="admin-card"><div id="adminPaymentTable" class="admin-table-wrap"></div></div></section>
+          <section class="admin-view" id="adminViewReports"><div class="admin-page-title"><div><div class="eyebrow">DELIVERABLES</div><h3>Reports</h3><p>Reports uploaded and delivered to customer dashboards.</p></div></div><div class="admin-card"><div id="adminReports"><p class="muted">Loading reports…</p></div></div></section>
+          <section class="admin-view" id="adminViewAffiliates"><div class="admin-page-title"><div><div class="eyebrow">PARTNER MANAGEMENT</div><h3>Affiliates</h3><p>Affiliate accounts, referrals and country distribution.</p></div></div><div class="admin-grid-two"><div class="admin-card"><h4>Affiliate country histogram</h4><div id="adminAffiliateCountries" class="admin-bars"><div class="admin-empty">Affiliate country statistics require affiliate profile records.</div></div></div><div class="admin-card"><h4>Affiliate programme</h4><div id="adminAffiliateSummary" class="admin-empty">Affiliate programme data will load here when the admin reporting endpoint is connected.</div></div></div><div class="admin-card"><h4>Affiliate directory</h4><div id="adminAffiliateTable" class="admin-empty">Affiliate directory is awaiting secure admin data access.</div></div></section>
+          <section class="admin-view" id="adminViewWithdrawals"><div class="admin-page-title"><div><div class="eyebrow">PAYOUT MANAGEMENT</div><h3>Withdrawals</h3><p>Review payout requests and track their processing status.</p></div></div><div class="admin-cards"><div class="admin-kpi"><small>Pending</small><strong id="withdrawPendingCount">—</strong></div><div class="admin-kpi"><small>Approved</small><strong id="withdrawApprovedCount">—</strong></div><div class="admin-kpi"><small>Rejected</small><strong id="withdrawRejectedCount">—</strong></div><div class="admin-kpi"><small>Completed</small><strong id="withdrawCompletedCount">—</strong></div></div><div class="admin-card"><div id="adminWithdrawalTable" class="admin-empty">Withdrawal management requires the secure admin referral-engine actions. No payout action is enabled from this page yet.</div></div></section>
+          <section class="admin-view" id="adminViewFollowups"><div class="admin-page-title"><div><div class="eyebrow">CUSTOMER CARE</div><h3>Customer Follow-ups</h3><p>Customers with requests that may need a response or next step.</p></div></div><div class="admin-card"><div id="adminFollowupList" class="admin-empty">Follow-up reminders will be generated from outstanding requests and payment statuses.</div></div></section>
+          <section class="admin-view" id="adminViewActivity"><div class="admin-page-title"><div><div class="eyebrow">AUDIT TRAIL</div><h3>Activity Log</h3><p>Important platform and administrator events.</p></div></div><div class="admin-card"><div id="adminActivityList" class="admin-empty">An immutable activity feed requires the audit-log table and admin event writer to be connected.</div></div></section>
+          <section class="admin-view" id="adminViewSettings"><div class="admin-page-title"><div><div class="eyebrow">CONFIGURATION</div><h3>Admin Settings</h3><p>Administrator account and platform configuration.</p></div></div><div class="admin-card"><strong>Signed in as Daniel</strong><p class="muted">Admin privileges are controlled by the Supabase profile role. This page does not allow changing roles or granting admin access.</p></div></section>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -1079,9 +1151,10 @@ async function loadDashboard(session){
     document.getElementById("siteFooter").style.display = "grid";
     document.getElementById("dashboardEyebrow").textContent=isAdmin ? "ADMIN WORKSPACE" : isAffiliate ? "AFFILIATE WORKSPACE" : "YOUR CUSTOMER SPACE";
     const accountName=profile.full_name || session.user.user_metadata?.full_name || session.user.user_metadata?.name || session.user.email?.split("@")[0] || "there";
-    document.getElementById("dashboardHeading").textContent=isAdmin ? "HustleCore Admin Console" : isAffiliate ? "Welcome, "+accountName.split(" ")[0]+"!" : "Welcome, "+accountName.split(" ")[0]+"!";
+    document.getElementById("dashboardHeading").textContent=isAdmin ? "Welcome Admin Daniel" : isAffiliate ? "Welcome, "+accountName.split(" ")[0]+"!" : "Welcome, "+accountName.split(" ")[0]+"!";
     document.getElementById("dashboardWelcome").textContent=isAdmin ? "Administrator access · Manage customer requests, payments and report delivery." : isAffiliate ? "Your affiliate workspace · Track referrals, commissions and withdrawals." : "Your HustleCore learning and growth space.";
     document.getElementById("adminPanel").hidden=!isAdmin;
+    if(isAdmin)showAdminView("overview");
     // The customer pages and admin workspace are separate role-gated views.
     document.getElementById("customerOverviewPage").hidden=isAdmin||isAffiliate;
     document.getElementById("customerRequestPage").hidden=isAdmin||isAffiliate;
@@ -1128,7 +1201,7 @@ async function refreshDashboardData(){
   const safeReports=reports||[];
   const safePayments=payments||[];
   if(isAdmin){
-    const {data:customers,error:customersError}=await supabaseClient.from("profiles").select("id,full_name,role,created_at").eq("role","customer").order("created_at",{ascending:false});
+    const {data:customers,error:customersError}=await supabaseClient.from("profiles").select("id,full_name,role,created_at,country").neq("role","admin").order("created_at",{ascending:false});
     if(customersError) throw customersError;
     const registeredCount=(customers||[]).length;
     const paidClientIds=new Set(safeRequests
@@ -1143,12 +1216,63 @@ async function refreshDashboardData(){
     document.getElementById("adminReportsCount").textContent=safeReports.length;
     renderAdminRequests(safeRequests,safeReports,safePayments);
     renderAdminReports(safeReports,safeRequests);
+    let affiliateProfiles=[];
+    try{const affiliateResult=await supabaseClient.from("referral_profiles").select("user_id,referral_code");if(!affiliateResult.error)affiliateProfiles=affiliateResult.data||[];else console.warn("Affiliate directory not loaded:",affiliateResult.error.message);}catch(e){console.warn("Affiliate directory unavailable:",e.message);}
+    renderAdminConsoleData(customers||[],safeRequests,safeReports,safePayments,affiliateProfiles);
   }else{
     renderCustomerRequests(safeRequests,safePayments);
     await renderCustomerReports(safeReports);
     await renderCustomerOverviewSummary(safeRequests,safeReports,safePayments);
   }
 }
+
+function showAdminView(view){
+  const allowed=["overview","reviews","customers","payments","reports","affiliates","withdrawals","followups","activity","settings"];
+  if(!allowed.includes(view))view="overview";
+  document.querySelectorAll(".admin-view").forEach(el=>el.classList.toggle("active",el.id==="adminView"+view.charAt(0).toUpperCase()+view.slice(1)));
+  document.querySelectorAll("[data-admin-view]").forEach(el=>el.classList.toggle("active",el.dataset.adminView===view));
+  if(view==="overview")document.getElementById("dashboardHeading").textContent="Welcome Admin Daniel";
+  document.getElementById("dashboard").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function renderCountryBars(hostId,rows){
+  const host=document.getElementById(hostId);if(!host)return;
+  if(!rows.length){host.innerHTML='<div class="admin-empty">No country data has been saved for these accounts yet.</div>';return;}
+  const max=Math.max(...rows.map(x=>x.count),1);
+  host.innerHTML=rows.slice(0,10).map(x=>`<div class="admin-bar-row"><span>${esc(x.country)}</span><div class="admin-bar-track"><div class="admin-bar-fill" style="width:${Math.max(2,x.count/max*100)}%"></div></div><strong>${x.count}</strong></div>`).join("");
+}
+function renderAdminConsoleData(allProfiles,requests,reports,payments,affiliateProfiles=[]){
+  const affiliateIds=new Set(affiliateProfiles.map(a=>a.user_id));
+  const affiliates=allProfiles.filter(p=>affiliateIds.has(p.id));
+  const customers=allProfiles.filter(p=>!affiliateIds.has(p.id));
+  const paidIds=new Set(requests.filter(r=>["paid","in_progress","delivered","completed"].includes(String(r.status||"").toLowerCase())).map(r=>r.user_id));
+  const pending=requests.filter(r=>String(r.status||"").toLowerCase()==="awaiting_payment").length;
+  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+  set("adminKpiUsers",allProfiles.length);set("adminKpiPaid",paidIds.size);set("adminKpiRequests",requests.length);set("adminKpiAffiliates",affiliates.length);set("adminKpiPayments",pending);set("adminKpiReports",reports.length);set("adminKpiProgress",requests.filter(r=>String(r.status||"").toLowerCase()==="in_progress").length);set("adminKpiWithdrawals","—");
+  set("withdrawPendingCount","—");set("withdrawApprovedCount","—");set("withdrawRejectedCount","—");set("withdrawCompletedCount","—");
+  const countryCounts=list=>{const map={};list.forEach(x=>{const c=String(x.country||"").trim()||"Not provided";map[c]=(map[c]||0)+1;});return Object.entries(map).map(([country,count])=>({country,count})).sort((a,b)=>b.count-a.count);};
+  const customerCountries=countryCounts(customers);
+  renderCountryBars("adminCustomerCountries",customerCountries);
+  renderCountryBars("adminAffiliateCountries",countryCounts(affiliates));
+  renderCountryBars("adminOverviewCountries",customerCountries);
+  const affiliateSummary=document.getElementById("adminAffiliateSummary");if(affiliateSummary)affiliateSummary.textContent=affiliates.length+" affiliate profiles found. Referral and commission totals require the secure admin reporting endpoint.";
+  const affiliateTable=document.getElementById("adminAffiliateTable");
+  if(affiliateTable)affiliateTable.innerHTML=affiliates.length?`<table class="admin-table"><thead><tr><th>Name</th><th>Country</th><th>Joined</th><th>Referral code</th></tr></thead><tbody>${affiliates.map(a=>`<tr><td>${esc(a.full_name||"Name not provided")}</td><td>${esc(a.country||"Not provided")}</td><td>${esc(dateLabel(a.created_at))}</td><td>${esc(affiliateProfiles.find(x=>x.user_id===a.id)?.referral_code||"—")}</td></tr>`).join("")}</tbody></table>`:'<div class="admin-empty">No affiliate profiles found yet. Affiliates appear here after their referral profile is created.</div>';
+
+  set("adminCustomerCount",customers.length+" registered customer/client accounts");
+  const cHost=document.getElementById("adminCustomerTable");
+  if(cHost)cHost.innerHTML=customers.length?`<table class="admin-table"><thead><tr><th>Name</th><th>Country</th><th>Joined</th><th>Account</th></tr></thead><tbody>${customers.map(u=>`<tr><td>${esc(u.full_name||"Name not provided")}</td><td>${esc(u.country||"Not provided")}</td><td>${esc(dateLabel(u.created_at))}</td><td><span class="admin-chip">${esc(u.role||"customer")}</span></td></tr>`).join("")}</tbody></table>`:'<div class="admin-empty">No customer accounts found.</div>';
+  const pHost=document.getElementById("adminPaymentTable");
+  if(pHost)pHost.innerHTML=!payments.length?'<div class="admin-empty">No payment submissions yet.</div>':`<table class="admin-table"><thead><tr><th>Payer</th><th>Reference</th><th>Date submitted</th><th>Status</th><th>Request</th></tr></thead><tbody>${payments.map(p=>`<tr><td>${esc(p.payer_name||"—")}</td><td>${esc(p.payment_reference||"—")}</td><td>${esc(dateLabel(p.created_at))}</td><td>${esc(p.status||"submitted")}</td><td>${esc(p.request_id||"—")}</td></tr>`).join("")}</tbody></table>`;
+  const recentRequests=document.getElementById("adminOverviewRequests");
+  if(recentRequests)recentRequests.innerHTML=requests.length?requests.slice(0,5).map(r=>`<div class="request-item"><strong>${esc(r.store_name||"Store review")}</strong><div class="request-meta">${esc(prettyStatus(r.status))} · ${esc(dateLabel(r.created_at))}</div></div>`).join(""):'<div class="admin-empty">No store review requests yet.</div>';
+  const recentReports=document.getElementById("adminOverviewReports");
+  if(recentReports)recentReports.innerHTML=reports.length?reports.slice(0,5).map(r=>`<div class="request-item"><strong>${esc((r.file_path||"Report").split("/").pop())}</strong><div class="request-meta">Delivered ${esc(dateLabel(r.created_at))}</div></div>`).join(""):'<div class="admin-empty">No reports delivered yet.</div>';
+  const followups=document.getElementById("adminFollowupList");
+  if(followups){const due=requests.filter(r=>["awaiting_payment","submitted","in_progress"].includes(String(r.status||"").toLowerCase()));followups.innerHTML=due.length?due.map(r=>`<div class="request-item"><strong>${esc(r.store_name||"Store review")}</strong><div class="request-meta">${esc(prettyStatus(r.status))} · ${esc(dateLabel(r.created_at))}</div></div>`).join(""):'<div class="admin-empty">No outstanding customer follow-ups found.</div>';}
+  const chart=document.getElementById("adminActivityChart");
+  if(chart){const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const key=d.toISOString().slice(0,10);days.push({key,label:d.toLocaleDateString(undefined,{weekday:"short"}),count:requests.filter(r=>String(r.created_at||"").slice(0,10)===key).length});}const max=Math.max(1,...days.map(d=>d.count));const points=days.map((d,i)=>`${35+i*76},${175-(d.count/max)*135}`).join(" ");chart.innerHTML=`<line x1="30" y1="175" x2="550" y2="175" stroke="#52624e"/><line x1="30" y1="105" x2="550" y2="105" stroke="#304331"/><line x1="30" y1="35" x2="550" y2="35" stroke="#304331"/><polyline points="${points}" fill="none" stroke="#d7e600" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${days.map((d,i)=>`<circle cx="${35+i*76}" cy="${175-(d.count/max)*135}" r="4" fill="#d7e600"/><text x="${35+i*76}" y="198" text-anchor="middle">${d.label}</text>`).join("")}`;}
+}
+
 async function renderCustomerOverviewSummary(requests,reports,payments=[]){
   renderCustomerPaymentOverview(requests,payments);
   const requestCount=document.getElementById("overviewRequestCount");
